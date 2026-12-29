@@ -3,7 +3,8 @@
 param(
     [string]$Source = $PSScriptRoot,
     [string]$Out = (Join-Path $PSScriptRoot 'out'),
-    [switch]$LocalServer # test build for a WFC server run on this computer
+    [switch]$LocalServer, # test build for a WFC server run on this computer
+    [switch]$BozoServer # build for the private WiiLink WFC server (BOZO WFC)
 )
 $cc = $env:CWCC
 if (-not $cc) { $cc = "${env:ProgramFiles(x86)}\Freescale\CW for MPC55xx and MPC56xx 2.10\PowerPC_EABI_Tools\Command_Line_Tools\mwcceppc.exe" }
@@ -17,6 +18,7 @@ $flags = '-I-', '-i', 'KamekInclude', '-i', 'GameSource', '-i', 'PulsarEngine',
     '-sdata', '0', '-sdata2', '0', '-maxerrors', '5', '-func_align', '4'
 
 if ($LocalServer) { $flags += '-d', 'UGP_LOCAL_SERVER' }
+if ($BozoServer) { $flags += '-d', 'UGP_BOZO_SERVER' }
 
 $files = @(Get-Item 'KamekInclude\kamek.cpp') + @(Get-ChildItem 'PulsarEngine' -Recurse -Filter *.cpp)
 $objects = @()

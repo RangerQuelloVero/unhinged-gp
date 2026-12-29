@@ -1,7 +1,7 @@
 #include <kamek.hpp>
 
 
-#ifndef UGP_LOCAL_SERVER //a test build talks to a server on this computer, see Unhinged/Online
+#if !defined(UGP_LOCAL_SERVER) && !defined(UGP_BOZO_SERVER) //a test build talks to a server on this computer, see Unhinged/Online
 #ifndef _WIIMMFI
 #define _WIIMMFI_
 

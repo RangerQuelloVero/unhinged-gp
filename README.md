@@ -29,7 +29,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
 | Menu di personalizzazione | da fare |
-| Online | in lavorazione: su un server di prova locale (`build.ps1 -LocalServer`) gara in due con 20 giri ed eventi uguali per tutti; server vero da collegare |
+| Online | in lavorazione: su un server di prova locale (`build.ps1 -LocalServer`) gara in due con 20 giri ed eventi uguali per tutti; gara in due provata anche su BOZO WFC (`build.ps1 -BozoServer`), non ancora nella versione normale |
 | 24 giocatori | da fare |
 
 ## Provare in Dolphin
@@ -38,3 +38,5 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 `tools/virtual_pad.py` è un controller virtuale (DSU) per provare senza usare la tastiera.
 
 Nel repository non vanno mai file del gioco (ISO, WBFS, tracce originali) né il compilatore.
+
+Online communications credit to WiiLink WFC - https://wfc.wiilink.ca
