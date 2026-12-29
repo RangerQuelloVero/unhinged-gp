@@ -22,11 +22,16 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 
 | Parte | Stato |
 |---|---|
-| Base Pulsar | compila, non ancora avviata in gioco |
-| Eventi casuali e nebbia | scritti in C++, compilano; non ancora provati in gara |
+| Base Pulsar | compila e gira in Dolphin |
+| Eventi casuali e nebbia | nebbia provata in una gara VS in Dolphin (compare al giro 2 di 3) |
 | 20 giri | da fare |
 | Algoritmo degli oggetti e oggetti nuovi | da fare |
 | Menu di personalizzazione | da fare |
 | Online e 24 giocatori | da fare |
+
+## Provare in Dolphin
+
+`python tools/make_pack.py --iso <copia del gioco>` crea il pacchetto in `out/pack` e il preset `out/unhinged-gp.json`.
+`tools/virtual_pad.py` è un controller virtuale (DSU) per provare senza usare la tastiera.
 
 Nel repository non vanno mai file del gioco (ISO, WBFS, tracce originali) né il compilatore.
