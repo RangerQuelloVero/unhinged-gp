@@ -6,6 +6,7 @@
 #include <MarioKartWii/Race/Raceinfo/Raceinfo.hpp>
 #include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Items/ItemTable.hpp>
+#include <Unhinged/Dev/DevMode.hpp>
 
 namespace Unhinged {
 namespace Items {
@@ -39,8 +40,13 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     }
 
     const u8 playerId = player->id;
-    const bool isFirst = Raceinfo::sInstance->playerIdInEachPosition[0] == playerId;
+    bool isFirst = Raceinfo::sInstance->playerIdInEachPosition[0] == playerId;
     int gap = GetGapToFirst(playerId);
+    //The development window can pretend the player is somewhere else
+    if(isHuman && Dev::state.forcedGap != Dev::REAL_GAP) {
+        isFirst = Dev::state.forcedGap == Dev::FIRST_PLACE;
+        gap = isFirst ? 0 : Dev::state.forcedGap;
+    }
     if(!isHuman && gap > CPU_MAX_GAP) gap = CPU_MAX_GAP;
 
     //The two steps the distance is in between of
@@ -79,6 +85,13 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
         total += weights[i];
     }
     if(total == 0) return MUSHROOM;
+    if(isHuman) { //for the development window: how likely each label was for this box, in thousandths
+        u32 labels[CAT_COUNT];
+        for(int i = 0; i < CAT_COUNT; ++i) labels[i] = 0;
+        for(int i = 0; i < count; ++i) labels[i < ITEM_TOTAL ? ItemTable[i].category : NewItem::Get(i - ITEM_TOTAL).category] += weights[i] / 16;
+        for(int i = 0; i < CAT_COUNT; ++i) Dev::state.lastChances[i] = labels[i] * 1000 / (total / 16 + 1);
+        Dev::state.boxes++;
+    }
 
     u32 roll = NextRandom(total);
     for(int i = 0; i < count; ++i) {

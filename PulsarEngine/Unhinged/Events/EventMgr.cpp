@@ -2,6 +2,7 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <Unhinged/Events/Event.hpp>
+#include <Unhinged/Dev/DevMode.hpp>
 
 namespace Unhinged {
 namespace Events {
@@ -133,9 +134,15 @@ void Mgr::OnRaceFrame() {
     if(racing && !isPlanned) Plan();
     const int lap = racing ? raceinfo->players[raceinfo->playerIdInEachPosition[0]]->currentLap : 0;
 
-    for(Event* event = Event::first; event != nullptr; event = event->next) {
-        event->active = false;
-        for(int i = 0; i < plannedCount; ++i) {
+    //The development window can replace the plan with one event, or with none
+    const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
+    const bool offline = mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE;
+    const s32 forced = racing && offline ? Dev::state.forcedEvent : Dev::PLANNED_EVENTS;
+
+    int index = 0;
+    for(Event* event = Event::first; event != nullptr; event = event->next, ++index) {
+        event->active = forced == index;
+        for(int i = 0; i < plannedCount && forced == Dev::PLANNED_EVENTS; ++i) {
             if(planned[i].event == event && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
         }
         float strength = event->strength + (event->active ? FADE_IN_SPEED : -FADE_OUT_SPEED);
@@ -148,6 +155,12 @@ void Mgr::OnRaceFrame() {
 const Event* Mgr::GetActive() {
     for(const Event* event = Event::first; event != nullptr; event = event->next) if(event->active) return event;
     return nullptr;
+}
+
+const Event* Mgr::Get(int index) {
+    const Event* event = Event::first;
+    while(event != nullptr && index-- > 0) event = event->next;
+    return event;
 }
 
 static RaceLoadHook eventsLoad(Mgr::OnRaceLoad);

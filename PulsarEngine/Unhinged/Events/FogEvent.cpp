@@ -3,6 +3,7 @@
 #include <MarioKartWii/UI/Ctrl/UIControl.hpp>
 #include <MarioKartWii/UI/Page/RaceHUD/RaceHUD.hpp>
 #include <Unhinged/Events/Event.hpp>
+#include <Unhinged/Events/CometRainEvent.hpp>
 
 //Fog event: the road can barely be seen, the HUD disappears and the minimap only shows the local players.
 //The game's addresses are PAL, the names are in GameSource/symbols.txt
@@ -56,6 +57,7 @@ namespace Events {
 class FogEvent : public Event {
 public:
     FogEvent() : Event(EXTREME) {}
+    const char* GetName() const override { return "Nebbia"; }
     const char* GetIconPane() const override { return "chara"; }
 };
 static FogEvent fogEvent;
@@ -68,13 +70,17 @@ static const float FOG_FAR_START = 20000.0f;
 static const float FOG_FAR_END = 60000.0f;
 static const float FOG_START = 0.0f;
 static const float FOG_END = 2200.0f;
+static const float RED_START = 2000.0f;
+static const float RED_END = 90000.0f;
+static const float RED_FAR_END = 2000000.0f;
 
 static GameFog* currentFog;
 
 //Called once per screen, before the race is drawn
 static void ApplyEventFog(FogManager* self, u32 screen) {
     const float strength = Unhinged::Events::fogEvent.GetStrength();
-    eventFogOn = strength > 0.0f;
+    const float sky = Unhinged::Events::GetRedSkyStrength(); //comet rain, never together with the fog
+    eventFogOn = strength > 0.0f || sky > 0.0f;
     eventHUDHidden = Unhinged::Events::fogEvent.IsActive();
     eventShadowsHidden = strength > 0.5f; //shadows have no fog either
 
@@ -91,17 +97,28 @@ static void ApplyEventFog(FogManager* self, u32 screen) {
     trackFog->enabled = wasEnabled;
 
     //Most of the change happens far away, so slow down as the fog gets closer
-    const float inverse = 1.0f - strength;
+    const bool red = strength <= 0.0f;
+    const float inverse = 1.0f - (red ? sky : strength);
     const float distance = inverse * inverse * inverse;
 
     GameFog* fog = self->manager->fogs[0];
     currentFog = fog;
     fog->type = 2; //linear
-    fog->start = FOG_START + (FOG_FAR_START - FOG_START) * distance;
-    fog->end = FOG_END + (FOG_FAR_END - FOG_END) * distance;
-    fog->color[0] = 0xC8;
-    fog->color[1] = 0xCC;
-    fog->color[2] = 0xD2;
+    if(red) {
+        //Thin and very long: the sky turns red while the road nearby keeps its colours
+        fog->start = RED_START + (FOG_FAR_START - RED_START) * distance;
+        fog->end = RED_END + (RED_FAR_END - RED_END) * distance;
+        fog->color[0] = 0xC0;
+        fog->color[1] = 0x20;
+        fog->color[2] = 0x10;
+    }
+    else {
+        fog->start = FOG_START + (FOG_FAR_START - FOG_START) * distance;
+        fog->end = FOG_END + (FOG_FAR_END - FOG_END) * distance;
+        fog->color[0] = 0xC8;
+        fog->color[1] = 0xCC;
+        fog->color[2] = 0xD2;
+    }
     fog->color[3] = 0xFF;
 }
 kmCall(0x805B1D04, ApplyEventFog);
