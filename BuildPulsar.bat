@@ -16,7 +16,7 @@ set "GAMESOURCE=.\GameSource"
 SET "PULSAR=.\PulsarEngine"
 
 :: Change this as necessary depending on where you put CodeWarrior
-SET "CC="
+SET "CC=%CWCC%"
 
 :: Riivolution Destination (change as necessary)
 SET "RIIVO="
@@ -55,4 +55,4 @@ if %ErrorLevel% equ 0 if NOT "!RIIVO!" == "" (
 )
 
 :end
-ENDLOCAL
+ENDLOCAL
