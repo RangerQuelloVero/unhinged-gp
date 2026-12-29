@@ -84,7 +84,10 @@ static void MoveBehaviourTable() {
         Write(references[i].low, static_cast<u16>(copy));
     }
 }
+//A WiiCompiled build cannot change the game's code while it runs: the game keeps its own table
+#ifndef UGP_PC
 static BootHook moveBehaviourTable(MoveBehaviourTable, 5);
+#endif
 
 }//namespace Items
 }//namespace Unhinged

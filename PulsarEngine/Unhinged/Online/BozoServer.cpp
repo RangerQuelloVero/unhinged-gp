@@ -1,7 +1,8 @@
 /* Connection to the private WiiLink WFC server (BOZO WFC). Stage-0 patches of WiiLink WFC, PAL only.
  * Altered from the original: see WIILINK-WFC-LICENSE in this folder.
  * Online communications credit to WiiLink WFC - https://wfc.wiilink.ca
- * build.ps1 -BozoServer
+ * build.ps1 -BozoServer for Dolphin. -PC for a WiiCompiled build: the program connects with its own copy of
+ * the WFC payload and stops on any change to the game's code, so only the server's names are written
  */
 #include <kamek.hpp>
 #include <core/rvl/OS/OScache.hpp>
@@ -24,14 +25,16 @@ static void Write32(u32 address, u32 value) { Write(address, &value, 4); }
 static void Branch(u32 from, u32 to) { Write32(from, 0x48000000 | ((to - from) & 0x03fffffc)); }
 
 static int UseBozoServer() {
+#ifndef UGP_PC
     Write(0x800ee098, stage0Code, sizeof(stage0Code));
     Write(0x800ede84, stage0Data, sizeof(stage0Data));
     Branch(0x800ee3a8, 0x800ee09c);
     Branch(0x800d1518, 0x800d170c);
-    Write(0x8027ad65, gsHost, sizeof(gsHost));
-    Write(0x8027a42c, nasUrl, sizeof(nasUrl));
     Write32(0x800ee3a0, 0x2c030000);
     Write32(0x800ecaac, 0x7c7e1b78);
+#endif
+    Write(0x8027ad65, gsHost, sizeof(gsHost));
+    Write(0x8027a42c, nasUrl, sizeof(nasUrl));
     return 0;
 }
 kmOnLoad(UseBozoServer);
