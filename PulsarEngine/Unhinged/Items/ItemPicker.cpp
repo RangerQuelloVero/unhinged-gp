@@ -4,7 +4,7 @@
 #include <MarioKartWii/Item/ItemSlot.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/Raceinfo/Raceinfo.hpp>
-#include <Unhinged/Items/CustomItem.hpp>
+#include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Items/ItemTable.hpp>
 
 namespace Unhinged {
@@ -33,7 +33,6 @@ static int GetGapToFirst(u8 playerId) {
 //Takes the place of the game's choice when a player goes through an item box
 static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool isHuman, bool noTriples, Item::Player* player) {
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
-    CustomItem::SetHeld(player->id, -1);
     //Battles, online and special item boxes keep the original rules for now
     if((settings.gamemode != MODE_GRAND_PRIX && settings.gamemode != MODE_VS_RACE) || boxType != 0) {
         return slot->DecideItem(boxType, position, isHuman, noTriples, player);
@@ -53,24 +52,26 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     u32 shares[CAT_COUNT];
     for(int i = 0; i < CAT_COUNT; ++i) shares[i] = 0;
     for(int i = 0; i < ITEM_TOTAL; ++i) shares[ItemTable[i].category] += ItemTable[i].share;
-    for(int i = 0; i < CustomItem::Count(); ++i) shares[CustomItem::Get(i).category] += CustomItem::Get(i).share;
+    for(int i = 0; i < NewItem::Count(); ++i) shares[NewItem::Get(i).category] += NewItem::Get(i).share;
+    NewItem::Prepare();
 
     //The original items first, then the new ones
-    u32 weights[ITEM_TOTAL + CustomItem::MAX_ITEMS];
+    u32 weights[ITEM_TOTAL + NewItem::MAX_ITEMS];
+    u8 ids[ITEM_TOTAL + NewItem::MAX_ITEMS];
     u32 total = 0;
-    const int count = ITEM_TOTAL + CustomItem::Count();
+    const int count = ITEM_TOTAL + NewItem::Count();
     for(int i = 0; i < count; ++i) {
-        const CustomItem* custom = i < ITEM_TOTAL ? static_cast<const CustomItem*>(nullptr) : &CustomItem::Get(i - ITEM_TOTAL);
-        const int game = custom == nullptr ? i : custom->host; //the item the game will actually handle
-        const u8 category = custom == nullptr ? ItemTable[i].category : custom->category;
-        const u32 share = custom == nullptr ? ItemTable[i].share : custom->share;
+        const NewItem* added = i < ITEM_TOTAL ? static_cast<const NewItem*>(nullptr) : &NewItem::Get(i - ITEM_TOTAL);
+        const u8 category = added == nullptr ? ItemTable[i].category : added->category;
+        const u32 share = added == nullptr ? ItemTable[i].share : added->share;
+        ids[i] = added == nullptr ? static_cast<u8>(i) : added->id;
 
         weights[i] = 0;
         if(share == 0) continue;
-        if(isFirst && (custom == nullptr ? ItemTable[i].notFirst : custom->notFirst)) continue;
-        if(noTriples && game >= TRIPLE_GREEN_SHELL) continue;
-        if(custom == nullptr && ItemTable[i].cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[ItemTable[i].cooldown] != 0) continue;
-        if(!Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(game))) continue;
+        if(isFirst && (added == nullptr ? ItemTable[i].notFirst : added->notFirst)) continue;
+        if(noTriples && i >= TRIPLE_GREEN_SHELL && i < ITEM_TOTAL) continue;
+        if(added == nullptr && ItemTable[i].cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[ItemTable[i].cooldown] != 0) continue;
+        if(!Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(ids[i]))) continue;
 
         const u8* chances = CategoryWeights[category];
         const u32 chance = isFirst ? chances[0] * (fromStart + toEnd) : chances[step + 1] * toEnd + chances[step + 2] * fromStart;
@@ -81,11 +82,7 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
 
     u32 roll = NextRandom(total);
     for(int i = 0; i < count; ++i) {
-        if(roll < weights[i]) {
-            if(i < ITEM_TOTAL) return static_cast<ItemId>(i);
-            CustomItem::SetHeld(playerId, i - ITEM_TOTAL);
-            return CustomItem::Get(i - ITEM_TOTAL).host;
-        }
+        if(roll < weights[i]) return static_cast<ItemId>(ids[i]);
         roll -= weights[i];
     }
     return MUSHROOM;

@@ -1927,3 +1927,4 @@ BehaviourRefLo19 = 0x807bcb6e
 BehaviourRefHi20 = 0x807bcb7e
 BehaviourRefLo20 = 0x807bcb86
 ICInvalidateRange__2OSFPvUi = 0x801a1710
+GetDamage__Q24Kart4LinkFv = 0x80590d20

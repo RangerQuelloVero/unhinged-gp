@@ -6,6 +6,8 @@
 #include <MarioKartWii/Driver/DriverManager.hpp>
 #include <Settings/Settings.hpp>
 
+#include <Unhinged/Items/NewItem.hpp>
+
 namespace Pulsar {
 namespace Race {
 
@@ -134,6 +136,7 @@ const char* ChangeItemWindowPane(ItemId id, u32 itemCount) {
         else paneName = "feather";
     }
     else if (id == THUNDER_CLOUD && megaTC) paneName = "megaTC";
+    else if (Unhinged::Items::NewItem::FromId(id) != nullptr) paneName = Unhinged::Items::NewItem::FromId(id)->iconPane; //past the end of the game's list
     else paneName = GetItemIconPaneName(id, itemCount);
     return paneName;
 }

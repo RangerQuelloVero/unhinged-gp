@@ -11,7 +11,7 @@ CONTROL = ("127.0.0.1", 26761)
 MAC = b"\x02UGPAD"
 # name: (bit mask in the two button bytes, offset in the analog button block)
 BUTTONS = {"UP": (0x0010, 3), "RIGHT": (0x0020, 2), "DOWN": (0x0040, 1), "LEFT": (0x0080, 0),
-           "START": (0x0008, None), "A": (0x4000, 5), "B": (0x2000, 6),
+           "START": (0x0008, None), "A": (0x4000, 5), "B": (0x2000, 6), "L": (0x0400, 9),
            "SHOT": (0x1000, 7)}  # SHOT: bind it to "Take Screenshot" in Dolphin
 
 

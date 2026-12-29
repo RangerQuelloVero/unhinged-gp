@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
+ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl"}
 
 
 def bmg():
@@ -39,6 +40,21 @@ def config():
     return header + info_section + cups_section + bmg() + b"FILE\n"
 
 
+def add_icons(archive):
+    """Puts the icons of the new items in Pulsar's race assets, over the ones this mod does not use."""
+    wszst = str(RESOURCES / "wszst.exe")
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copy(archive, Path(temp) / "in.szs")
+        subprocess.run([wszst, "extract", "in.szs", "--dest", "files", "-q"], cwd=temp, check=True)
+        for icon, replaced in ICONS.items():
+            target = Path(temp) / "files" / "game_image" / "timg" / replaced
+            if not target.is_file():
+                raise SystemExit(f"{replaced} is not in {archive.name}")
+            shutil.copy(ROOT / "assets" / icon, target)
+        subprocess.run([wszst, "create", "files", "--szs", "--dest", "out.szs", "-q"], cwd=temp, check=True)
+        shutil.copy(Path(temp) / "out.szs", archive)
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--iso", help="your own copy of the game, only read by Dolphin")
@@ -53,6 +69,7 @@ def main():
     shutil.copy(RESOURCES / "Loader.pul", files / "Binaries" / "Loader.pul")
     for asset in ("RaceAssets.szs", "CommonAssets.szs", "UIAssets.szs"):
         shutil.copy(RESOURCES / asset, files / "Assets" / asset)
+    add_icons(files / "Assets" / "RaceAssets.szs")
     (files / "Binaries" / "Config.pul").write_bytes(config())
 
     xml = pack / "riivolution" / (NAME + ".xml")
