@@ -1882,3 +1882,4 @@ MapName = 0x807ea270
 MapObjectName = 0x807eac1c
 MapCharacterName = 0x807eadf0
 G3DFogState = 0x802b8a80
+IsThereCapacityForItem__Q24Item7ManagerF6ItemId = 0x80799be8

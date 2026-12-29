@@ -24,8 +24,9 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 |---|---|
 | Base Pulsar | compila e gira in Dolphin |
 | Eventi casuali e nebbia | nebbia provata in una gara VS in Dolphin (compare al giro 2 di 3) |
-| 20 giri | da fare |
-| Algoritmo degli oggetti e oggetti nuovi | da fare |
+| 20 giri | provati in una gara VS in Dolphin |
+| Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
+| Oggetti nuovi | da fare |
 | Menu di personalizzazione | da fare |
 | Online e 24 giocatori | da fare |
 
