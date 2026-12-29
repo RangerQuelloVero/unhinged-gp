@@ -7,6 +7,7 @@
 #include <Unhinged/Items/Behaviours.hpp>
 
 //Item rain: items keep falling on the road ahead of the racers. Some are good to drive into, some are not
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Events {
@@ -36,6 +37,9 @@ public:
     const char* GetName() const override { return "Pioggia oggetti"; }
     void Update();
     const char* GetIconPane() const override { return "crown"; }
+protected:
+    //The items it drops exist only on this console: not online until they are sent to the others
+    bool IsEnabled() const override { return !IsOnlineRace(Racedata::sInstance->racesScenario.settings.gamemode); }
 private:
     u32 NextRandom(u32 limit) {
         this->seed = this->seed * 1664525 + 1013904223;

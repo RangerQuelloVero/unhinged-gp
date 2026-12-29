@@ -1,6 +1,7 @@
 #include <kamek.hpp>
 
 
+#ifndef UGP_LOCAL_SERVER //a test build talks to a server on this computer, see Unhinged/Online
 #ifndef _WIIMMFI
 #define _WIIMMFI_
 
@@ -199,4 +200,5 @@ kmWrite32(0x800ecaac, 0x3bc00000);
 //Nop host header
 kmWrite32(0x800ed868, 0x60000000);
 
+#endif
 #endif

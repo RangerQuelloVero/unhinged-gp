@@ -6,6 +6,7 @@
 
 //Badge beside the lap counter while an event is going on.
 //Its layout, ugp_event, is made by tools/make_pack.py: one picture for each event
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Events {
@@ -20,7 +21,7 @@ public:
     static u32 Count() {
         const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
         const GameMode mode = scenario.settings.gamemode;
-        return (mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE) && scenario.localPlayerCount == 1 ? 1 : 0;
+        return IsUnhingedRace(mode) && scenario.localPlayerCount == 1 ? 1 : 0;
     }
     static void Create(Page& page, u32 index, u32) {
         CtrlRaceEventIcon* icon = new(CtrlRaceEventIcon);

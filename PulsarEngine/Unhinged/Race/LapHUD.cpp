@@ -7,6 +7,7 @@
 
 //The game's lap counter only has one digit per number: replace it with a text one.
 //Single screen only for now, split screen keeps the original
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Race {
@@ -18,7 +19,7 @@ static const float LAPHUD_Y = 313.0f;
 static bool UsesTextCounter() {
     const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
     const GameMode mode = scenario.settings.gamemode;
-    return (mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE) && scenario.localPlayerCount == 1 && scenario.settings.lapCount > 9;
+    return IsUnhingedRace(mode) && scenario.localPlayerCount == 1 && scenario.settings.lapCount > 9;
 }
 
 class CtrlRaceLapText : public CtrlRaceBase {

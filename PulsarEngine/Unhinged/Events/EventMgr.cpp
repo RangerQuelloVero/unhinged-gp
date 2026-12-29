@@ -3,6 +3,7 @@
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Events {
@@ -54,8 +55,8 @@ Event* Mgr::Pick(Intensity intensity, const Event* previous) {
 void Mgr::Plan() {
     isPlanned = true;
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
-    //Offline only until the events can be synchronised
-    if(settings.gamemode != MODE_GRAND_PRIX && settings.gamemode != MODE_VS_RACE) return;
+    //Online every console plans the same events, from the seed of the race
+    if(!IsUnhingedRace(settings.gamemode)) return;
     seed = settings.randomSeed;
 
     //The first and the last lap never have events

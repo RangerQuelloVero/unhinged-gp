@@ -1,6 +1,7 @@
 #include <kamek.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <Unhinged/Race/LapCount.hpp>
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Race {
@@ -9,8 +10,7 @@ static const u8 RACE_LAPS = 20; //will become an in-game setting
 
 u8 GetRaceLapCount(u8 trackLaps) {
     const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
-    //Time trials and ghosts keep the track's laps, online is not supported yet
-    if(mode != MODE_GRAND_PRIX && mode != MODE_VS_RACE) return trackLaps;
+    if(!IsUnhingedRace(mode)) return trackLaps; //time trials and ghosts keep the track's laps
     return RACE_LAPS;
 }
 
