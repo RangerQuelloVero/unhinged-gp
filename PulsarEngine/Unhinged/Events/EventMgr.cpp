@@ -57,7 +57,7 @@ void Mgr::Plan() {
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
     //Online every console plans the same events, from the seed of the race
     if(!IsUnhingedRace(settings.gamemode)) return;
-    seed = settings.randomSeed;
+    seed = GetRaceSeed();
 
     //The first and the last lap never have events
     const int laps = settings.lapCount - 2;

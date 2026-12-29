@@ -4,6 +4,7 @@
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Events/CometRainEvent.hpp>
+#include <Unhinged/Modes.hpp>
 
 //Comet rain: the sky turns red and comets crash on the road, leaving fire for a few seconds.
 //The comets are Grumble Volcano's fireballs, added to every track by tools/add_comets.py, which also lists
@@ -69,7 +70,7 @@ static float Fraction(u32 value) { return static_cast<float>(value >> 16) / 6553
 //Where comet number "launch" of the race falls. Each one lands about 0.62 laps after the previous one, the
 //golden ratio: spread over the whole lap without ever repeating the same places
 static void PickPlace(u32 launch, float* place) {
-    const u32 seed = Racedata::sInstance->racesScenario.settings.randomSeed;
+    const u32 seed = GetRaceSeed();
     const u32 along = Hash(seed) + launch * 0x9e3779b9;
     const u32 index = (along >> 25) % ROAD_POINTS;
     const RoadPoint& from = cometFile->road[index];
