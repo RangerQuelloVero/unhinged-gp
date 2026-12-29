@@ -1,0 +1,32 @@
+Unhinged GP 0.1.0 (alpha)
+=========================
+
+Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
+Il gioco NON e' incluso: serve una tua copia di Mario Kart Wii.
+
+Installazione su Wii
+  1. Installa l'Homebrew Channel e Riivolution.
+  2. Copia le cartelle "riivolution" e "UnhingedGP" nella radice della scheda SD.
+  3. Avvia Riivolution, metti "Pack" su "Enabled" e lancia il gioco.
+
+Installazione su Dolphin
+  1. Estrai lo zip in una cartella qualsiasi.
+  2. In Dolphin: clic destro sul gioco, "Start with Riivolution Patches".
+  3. "Open Riivolution XML" e scegli riivolution/UnhingedGP.xml.
+  4. Metti "Pack" su "Enabled" e avvia.
+
+Cosa c'e' (offline, Grand Prix e Corsa VS)
+  - 20 giri
+  - Eventi casuali: nebbia e pioggia di oggetti, con un loghetto vicino al contagiri
+  - Algoritmo degli oggetti a fasce di distanza
+  - Due oggetti nuovi: sfera casuale e bolla scudo
+
+Cose da sapere
+  - E' una versione di prova: provata in Dolphin con la versione europea (PAL).
+    Wii vera, altre regioni e schermo condiviso non sono stati provati.
+  - L'online non e' supportato: non usare questa versione in stanze online.
+  - La bolla scudo non ha ancora un'animazione.
+
+Crediti
+  Motore: Pulsar di MelgMKW (licenza MIT, vedi LICENSE.txt).
+  Mario Kart Wii e' di Nintendo. Progetto amatoriale, non affiliato a Nintendo.
