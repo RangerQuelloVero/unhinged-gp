@@ -1928,3 +1928,7 @@ BehaviourRefHi20 = 0x807bcb7e
 BehaviourRefLo20 = 0x807bcb86
 ICInvalidateRange__2OSFPvUi = 0x801a1710
 GetDamage__Q24Kart4LinkFv = 0x80590d20
+SetDamage__Q24Kart6DamageF10DamageTypeUibP10DamageTypeUiUi = 0x805675dc
+GetPlayerIdx__Q24Kart4LinkFv = 0x80590a5c
+ApplyLightning__Q24Kart8MovementFv = 0x80580438
+GetMovement__Q24Kart4LinkFv = 0x8059077c

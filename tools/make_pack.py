@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
-ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl"}
+ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
 
 
 def bmg():

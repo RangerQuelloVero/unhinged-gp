@@ -26,7 +26,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Eventi casuali e nebbia | nebbia provata in una gara VS in Dolphin (compare al giro 2 di 3) |
 | 20 giri | provati in una gara VS in Dolphin |
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
-| Oggetti nuovi | sfera casuale (numero 21), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
+| Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
 | Menu di personalizzazione | da fare |
 | Online e 24 giocatori | da fare |
 

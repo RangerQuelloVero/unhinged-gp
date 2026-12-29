@@ -20,7 +20,7 @@ Indirizzi PAL.
 1. **Fatta.** Copia della tabella di comportamento con spazio per 32 oggetti, e tutti i punti spostati lì
    (`PulsarEngine/Unhinged/Items/Behaviours.cpp`). Provata in Dolphin su PAL; le altre regioni non sono provate.
 2. **Fatta.** Controllo dei candidati (sotto).
-3. **Fatta.** Primo oggetto numero 21, la sfera casuale (`Items/MysteryOrb.cpp`): data, tenuta e usata da te e dai computer.
+3. **Fatta.** Primo oggetto numero 21, la sfera casuale (`Items/MysteryOrb.cpp`): data, tenuta e usata da te e dai computer. Il secondo, la bolla scudo (`Items/BubbleShield.cpp`), è il 22.
 4. Icone proprie. **Nel riquadro fatta** (al posto di quella della piuma); mentre la roulette gira gli oggetti nuovi non compaiono.
 5. Oggetti nuovi in pista (modello, lancio, collisioni): è la parte più grossa e ha limiti suoi (15 tipi).
 6. Online.
