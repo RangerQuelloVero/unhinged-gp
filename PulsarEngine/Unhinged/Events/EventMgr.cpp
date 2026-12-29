@@ -13,6 +13,8 @@ Event* Event::first = nullptr;
 Mgr::Planned Mgr::planned[Mgr::MAX_PLANNED];
 int Mgr::plannedCount = 0;
 bool Mgr::isPlanned = false;
+const wchar_t* Mgr::announcement = nullptr;
+u32 Mgr::announcementEnd = 0;
 
 Event::Event(Intensity intensity) : next(first), intensity(intensity), active(false), strength(0.0f) {
     first = this;
@@ -29,6 +31,7 @@ static u32 NextRandom(u32 limit) {
 void Mgr::OnRaceLoad() {
     plannedCount = 0;
     isPlanned = false;
+    announcement = nullptr;
     for(Event* event = Event::first; event != nullptr; event = event->next) {
         event->active = false;
         event->strength = 0.0f;
@@ -134,15 +137,29 @@ void Mgr::OnRaceFrame() {
     const int lap = racing ? raceinfo->players[raceinfo->playerIdInEachPosition[0]]->currentLap : 0;
 
     for(Event* event = Event::first; event != nullptr; event = event->next) {
+        const bool wasActive = event->active;
         event->active = false;
         for(int i = 0; i < plannedCount; ++i) {
             if(planned[i].event == event && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
+        }
+        if(racing && event->active != wasActive) {
+            const wchar_t* text = event->active ? event->GetStartText() : event->GetEndText();
+            if(text != nullptr) {
+                announcement = text;
+                announcementEnd = raceinfo->raceFrames + ANNOUNCEMENT_FRAMES;
+            }
         }
         float strength = event->strength + (event->active ? FADE_IN_SPEED : -FADE_OUT_SPEED);
         if(strength < 0.0f) strength = 0.0f;
         if(strength > 1.0f) strength = 1.0f;
         event->strength = racing ? strength : 0.0f;
     }
+}
+
+const wchar_t* Mgr::GetAnnouncement() {
+    const Raceinfo* raceinfo = Raceinfo::sInstance;
+    if(raceinfo->stage != RACESTAGE_RACE || raceinfo->raceFrames >= announcementEnd) return nullptr;
+    return announcement;
 }
 
 static RaceLoadHook eventsLoad(Mgr::OnRaceLoad);

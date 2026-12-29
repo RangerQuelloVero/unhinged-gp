@@ -23,7 +23,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Parte | Stato |
 |---|---|
 | Base Pulsar | compila e gira in Dolphin |
-| Eventi casuali | nebbia (estremo) e pioggia di oggetti (leggero): al massimo 2 estremi, il secondo solo se il primo parte prima del giro 7, e allora 1 leggero; con 1 estremo, 2 o 3 leggeri. Almeno 2 giri di respiro tra un evento e l'altro, 6 tra due estremi; offline |
+| Eventi casuali | nebbia (estremo) e pioggia di oggetti (leggero): al massimo 2 estremi, il secondo solo se il primo parte prima del giro 7, e allora 1 leggero; con 1 estremo, 2 o 3 leggeri. Almeno 2 giri di respiro tra un evento e l'altro, 6 tra due estremi; avviso a schermo a inizio e fine; offline |
 | 20 giri | provati in una gara VS in Dolphin |
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |

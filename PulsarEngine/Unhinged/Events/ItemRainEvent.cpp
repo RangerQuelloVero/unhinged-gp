@@ -34,6 +34,9 @@ class ItemRainEvent : public Event {
 public:
     ItemRainEvent() : Event(LIGHT), seed(0) {}
     void Update();
+protected:
+    const wchar_t* GetStartText() const override { return L"PIOGGIA DI OGGETTI!"; }
+    const wchar_t* GetEndText() const override { return L"LA PIOGGIA E' FINITA"; }
 private:
     u32 NextRandom(u32 limit) {
         this->seed = this->seed * 1664525 + 1013904223;
