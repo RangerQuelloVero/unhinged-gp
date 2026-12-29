@@ -108,13 +108,10 @@ void ExpSELECTHandler::DecideTrack(ExpSELECTHandler& self) {
                     const u32 trackCount = isVS ? 32 : 10;
                     u32 next = random.NextLimited(trackCount);
                     const CourseId prev = Racedata::sInstance->racesScenario.settings.courseId;
-                    if (next == prev) { //prevent repeats
-                        const u32 offsetTrick = trackCount - 1;
-                        const u32 offset = random.NextLimited(trackCount - 1);
-                        next = offset + next + 1;
-                        if (offsetTrick < next) next -= offsetTrick - 1;
-                    }
-                    if (isVS) next += trackCount; //add 32 to match battle ids
+                    //A random vote: another of the courses than the last one. Battle arenas start at 32
+                    if (!isVS) next += 32;
+                    const u32 first = isVS ? 0 : 32;
+                    if (next == prev) next = first + (next - first + 1 + random.NextLimited(trackCount - 1)) % trackCount;
                     aidVote = static_cast<PulsarId>(next);
                 }
             }

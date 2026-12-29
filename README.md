@@ -29,7 +29,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
 | Menu di personalizzazione | da fare |
-| Online | in lavorazione: su un server di prova locale (`build.ps1 -LocalServer`) accesso e stanza funzionano, la gara si blocca al caricamento della pista |
+| Online | in lavorazione: su un server di prova locale (`build.ps1 -LocalServer`) gara in due con 20 giri ed eventi uguali per tutti; server vero da collegare |
 | 24 giocatori | da fare |
 
 ## Provare in Dolphin
