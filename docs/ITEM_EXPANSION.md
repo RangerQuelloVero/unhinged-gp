@@ -19,11 +19,35 @@ Indirizzi PAL.
 
 1. **Fatta.** Copia della tabella di comportamento con spazio per 32 oggetti, e tutti i punti spostati lì
    (`PulsarEngine/Unhinged/Items/Behaviours.cpp`). Provata in Dolphin su PAL; le altre regioni non sono provate.
-2. Controllo dei candidati: quali sono limiti veri e quali il "nessun oggetto".
+2. **Fatta.** Controllo dei candidati (sotto).
 3. Primo oggetto numero 21 che non crea niente in pista (per esempio la bolla scudo): dato, tenuto, perso e usato.
 4. Icone proprie nella roulette e nel riquadro.
 5. Oggetti nuovi in pista (modello, lancio, collisioni): è la parte più grossa e ha limiti suoi (15 tipi).
 6. Online.
+
+## Tappa 2: limiti veri e falsi allarmi
+
+146 righe in 76 funzioni, divise per come usano il numero. I confronti "uguale a 20", le assegnazioni, i
+valori restituiti e la maggior parte di quelli passati ad altre funzioni sono il "nessun oggetto": con ID da 21
+restano validi. I casi con maggiore/minore e i cicli sono stati letti a mano.
+
+**Limiti veri**
+
+| Dove | Cosa fa | Cosa serve |
+|---|---|---|
+| ciclo a `0x807910cc` (funzione `0x80790fb8`) | scorre i 19 oggetti per decidere quanti oggetti in pista preparare per ognuno dei 15 tipi | un oggetto nuovo che crea qualcosa in pista va aggiunto a questo conto |
+| ciclo a `0x807bd1a0` (funzione `0x807bcae0`) | finisce di preparare le 19 voci della tabella di comportamento | le voci nuove le riempiamo noi |
+| tabelle delle probabilità (19 righe da 38 byte): `0x807ba9d8`, `0x807bad20`, `0x807baf48`, `0x807bb42c` | scelta originale e giro della roulette | niente in GP e VS offline, dove sceglie la mod; gli oggetti nuovi non compaiono mentre la roulette gira |
+| `GetItemIconPaneName` (`0x80860af0`) | cerca il nome dell'icona in una lista, **senza controllare il numero** | con un ID da 21 va fuori dalla lista: da gestire prima di dare il primo oggetto nuovo |
+
+**Falsi allarmi** (non sono numeri di oggetti, o lo sono solo in apparenza): `0x807886c0` (riguarda il
+personaggio), `0x80796924` e `0x807aa9e8` (contatori), `0x807cb56c` e le funzioni in `0x807cc...`/`0x807cf...`
+(intervalli 20-40), `0x8079c4d8`, `0x807cfc98`. Gli ultimi due e gli intervalli 20-40 sono una deduzione dai
+valori confrontati, non una certezza.
+
+**Cosa questo metodo non vede:** liste indicizzate col numero dell'oggetto senza nessun controllo, come quella
+delle icone (suoni, intelligenza artificiale, pacchetti online). Si scoprono solo leggendo quel codice o
+provando il primo oggetto con ID 21.
 
 ## Funzioni che usano la tabella di comportamento
 
