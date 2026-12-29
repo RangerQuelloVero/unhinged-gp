@@ -9,7 +9,7 @@ namespace Unhinged {
 namespace Events {
 
 //Will become in-game settings
-static const int EVENTS_PER_RACE = 2; //0 turns the events off
+static const int EVENTS_PER_RACE = 4; //0 turns the events off
 static const int EVENT_LAPS = 2;
 
 class Event {
@@ -36,7 +36,7 @@ public:
 
 private:
     static void Plan();
-    static const int MAX_PLANNED = 3;
+    static const int MAX_PLANNED = 4;
     struct Planned {
         int firstLap; //starts when 1st begins this lap...
         int lastLap; //...and ends when 1st completes this one

@@ -1932,3 +1932,7 @@ SetDamage__Q24Kart6DamageF10DamageTypeUibP10DamageTypeUiUi = 0x805675dc
 GetPlayerIdx__Q24Kart4LinkFv = 0x80590a5c
 ApplyLightning__Q24Kart8MovementFv = 0x80580438
 GetMovement__Q24Kart4LinkFv = 0x8059077c
+GetSpeed__Q24Kart4LinkCFv = 0x80590d08
+FrSqrt__Q23EGG4MathFf = 0x8022f85c
+GetPosition__Q24Kart4LinkCFv = 0x8059020c
+CreateItemDirect__Q24Item7ManagerF9ItemObjIdRC4Vec3RC4Vec3Ui = 0x80799fbc

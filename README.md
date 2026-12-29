@@ -23,7 +23,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Parte | Stato |
 |---|---|
 | Base Pulsar | compila e gira in Dolphin |
-| Eventi casuali e nebbia | nebbia provata in una gara VS in Dolphin (compare al giro 2 di 3) |
+| Eventi casuali | nebbia e pioggia di oggetti, 4 per gara (2 giri ciascuno), mai lo stesso due volte di fila; offline |
 | 20 giri | provati in una gara VS in Dolphin |
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |

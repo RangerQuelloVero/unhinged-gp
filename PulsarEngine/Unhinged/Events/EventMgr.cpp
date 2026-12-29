@@ -63,6 +63,11 @@ void Mgr::Plan() {
         Event* event = Event::first;
         while(!event->IsEnabled() || pick-- > 0) event = event->next;
 
+        //Not the same event twice in a row, when there is more than one
+        if(enabled > 1 && i > 0 && event == planned[i - 1].event) {
+            do { event = event->next != nullptr ? event->next : Event::first; } while(!event->IsEnabled());
+        }
+
         planned[i].firstLap = 2 + start + NextRandom(choices);
         planned[i].lastLap = planned[i].firstLap + length - 1;
         planned[i].event = event;
