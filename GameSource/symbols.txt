@@ -1869,3 +1869,16 @@ TimerToTextInfo__FRC5TimerRQ24Text4Info = 0x808608e4
 
 
 
+
+
+##Unhinged GP##
+FogApply = 0x805ae5f4
+LoadFog = 0x80063ee0
+GetFogIndex = 0x80050c00
+DrawShadows1 = 0x805b8e70
+DrawShadows2 = 0x805b8f40
+HUDDrawContinue = 0x8063db88
+MapName = 0x807ea270
+MapObjectName = 0x807eac1c
+MapCharacterName = 0x807eadf0
+G3DFogState = 0x802b8a80
