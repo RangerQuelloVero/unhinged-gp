@@ -19,9 +19,12 @@ def main():
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(PACK.rglob("*")):
             name = path.relative_to(PACK).as_posix()
+            if name.startswith("UnhingedGP/Tracks/"):
+                if path.is_file():
+                    continue  # courses copied from the user's game: never distributed
             if path.is_file():
                 archive.write(path, name)
-            elif not any(path.iterdir()):
+            elif not any(path.iterdir()) or name == "UnhingedGP/Tracks":
                 archive.writestr(name + "/", "")  # folders the patch expects
         archive.write(ROOT / "docs" / "release" / "LEGGIMI.txt", "LEGGIMI.txt")
         archive.write(ROOT / "LICENSE", "LICENSE.txt")
