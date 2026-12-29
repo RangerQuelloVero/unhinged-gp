@@ -56,11 +56,10 @@ namespace Events {
 class FogEvent : public Event {
 public:
     FogEvent() : Event(EXTREME) {}
-    const wchar_t* GetStartText() const override { return L"NEBBIA IN ARRIVO!"; }
-    const wchar_t* GetEndText() const override { return L"LA NEBBIA SI DIRADA"; }
+    const char* GetIconPane() const override { return "chara"; }
 };
 static FogEvent fogEvent;
-extern const UIControl* announcementControl;
+extern const UIControl* eventIconControl;
 }//namespace Events
 }//namespace Unhinged
 
@@ -141,7 +140,7 @@ static bool IsLocalPlayer(u32 playerId) {
 
 //Only used while the HUD is hidden
 extern "C" u32 IsControlVisible(const UIControl* control) {
-    if(control == Unhinged::Events::announcementControl) return true;
+    if(control == Unhinged::Events::eventIconControl) return true;
     //Other pages (pause, results...) are left alone
     if(control->parentGroup == nullptr || control->parentGroup->parentPage != Pages::RaceHUD::sInstance) return true;
 

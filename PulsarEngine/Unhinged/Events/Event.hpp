@@ -16,7 +16,6 @@ static const int MAX_EXTREME = 2; //per race
 static const int SECOND_EXTREME_BEFORE_LAP = 7; //there is a second one only if the first starts before this lap
 static const int MAX_LIGHT = 3; //per race, with one extreme event
 static const int MAX_LIGHT_WITH_TWO_EXTREME = 1;
-static const u32 ANNOUNCEMENT_FRAMES = 4 * 60;
 
 //How much an event changes the race
 enum Intensity {
@@ -29,13 +28,12 @@ class Event {
 public:
     bool IsActive() const { return this->active; } //true from the start to the end of the event
     float GetStrength() const { return this->strength; } //0 to 1, changes gradually
+    //Picture of the layout ugp_event shown while the event goes on, nullptr for none
+    virtual const char* GetIconPane() const { return nullptr; }
 
 protected:
     explicit Event(Intensity intensity);
     virtual bool IsEnabled() const { return true; }
-    //Shown when the event begins and ends, nullptr for no notice
-    virtual const wchar_t* GetStartText() const { return nullptr; }
-    virtual const wchar_t* GetEndText() const { return nullptr; }
 
 private:
     Event* next;
@@ -50,7 +48,7 @@ class Mgr {
 public:
     static void OnRaceLoad(); //forgets the events of the previous race
     static void OnRaceFrame();
-    static const wchar_t* GetAnnouncement(); //nullptr when there is nothing to say
+    static const Event* GetActive(); //nullptr when no event is going on
 
 private:
     static void Plan();
@@ -64,8 +62,6 @@ private:
     static Planned planned[MAX_PLANNED];
     static int plannedCount;
     static bool isPlanned;
-    static const wchar_t* announcement;
-    static u32 announcementEnd; //race frame
 };
 
 }//namespace Events

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
+BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl"}
 ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
 
 
@@ -40,6 +41,31 @@ def config():
     return header + info_section + cups_section + bmg() + b"FILE\n"
 
 
+def add_event_layout(files):
+    """Copies a small layout of Pulsar's with two pictures, and gives the copy the badges of the events."""
+    layout = files / "game_image" / "blyt" / "ko_winner.brlyt"
+    control = files / "game_image" / "ctrl" / "ko_winner.brctr"
+
+    def rename(data, old, new):
+        assert old in data and len(new) <= len(old), old
+        return data.replace(old, new.ljust(len(old), b"\0"))
+
+    data = rename(layout.read_bytes(), b"tt_baby_luigi_64x64.tpl", b"ev_fog.tpl")
+    data = rename(data, b"ko_crown.tpl", b"ev_rain_.tpl")
+    data = bytearray(rename(data, b"ko_winner", b"ugp_event"))
+    # both pictures the same size and in the same place: only one is shown at a time
+    for name in (b"chara", b"crown"):
+        pane = data.index(b"pic1", data.index(b"ugp_event_null"))
+        while data[pane + 12:pane + 28].rstrip(b"\0") != name:
+            pane = data.index(b"pic1", pane + 4)
+        struct.pack_into(">3f", data, pane + 36, 0, 0, 0)          # position
+        struct.pack_into(">4f", data, pane + 60, 1, 1, 32, 32)     # scale, size
+    layout.with_name("ugp_event.brlyt").write_bytes(data)
+    control.with_name("ugp_event.brctr").write_bytes(rename(control.read_bytes(), b"ko_winner", b"ugp_event"))
+    for badge, texture in BADGES.items():
+        shutil.copy(ROOT / "assets" / badge, files / "game_image" / "timg" / texture)
+
+
 def add_icons(archive):
     """Puts the icons of the new items in Pulsar's race assets, over the ones this mod does not use."""
     wszst = str(RESOURCES / "wszst.exe")
@@ -51,6 +77,7 @@ def add_icons(archive):
             if not target.is_file():
                 raise SystemExit(f"{replaced} is not in {archive.name}")
             shutil.copy(ROOT / "assets" / icon, target)
+        add_event_layout(Path(temp) / "files")
         subprocess.run([wszst, "create", "files", "--szs", "--dest", "out.szs", "-q"], cwd=temp, check=True)
         shutil.copy(Path(temp) / "out.szs", archive)
 
