@@ -50,6 +50,7 @@ class CometRainEvent : public Event {
 public:
     CometRainEvent() : Event(EXTREME) {}
     const char* GetName() const override { return "Comete"; }
+    const char* GetIconPane() const override { return "comet"; }
 protected:
     bool IsEnabled() const { return cometFile != nullptr; }
 };

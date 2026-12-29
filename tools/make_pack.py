@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
-BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl"}
+BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "event_comet.tpl": "ev_comet.tpl"}
 ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
 
 
@@ -45,8 +45,70 @@ def config():
     return header + info_section + cups_section + bmg() + b"FILE\n"
 
 
+def add_picture(layout, source, name, texture):
+    """Adds to a layout a picture like the one called source, with its own name and texture."""
+    head, count = layout[:16], struct.unpack_from(">H", layout, 14)[0]
+    sections, offset = [], 16
+    for _ in range(count):
+        size = struct.unpack_from(">I", layout, offset + 4)[0]
+        sections.append(bytearray(layout[offset:offset + size]))
+        offset += size
+
+    def find(magic):
+        return next(i for i, section in enumerate(sections) if section[:4] == magic)
+
+    def resize(section):
+        section += b"\0" * (-len(section) % 4)
+        struct.pack_into(">I", section, 4, len(section))
+
+    # texture list: (offset of the name, 0) for each texture, then the names
+    txl = sections[find(b"txl1")]
+    textures = struct.unpack_from(">H", txl, 8)[0]
+    names = [bytes(txl[12 + struct.unpack_from(">I", txl, 12 + 8 * i)[0]:]).split(b"\0")[0] for i in range(textures)]
+    names.append(texture)
+    table, strings = b"", b""
+    for string in names:
+        table += struct.pack(">2I", 8 * len(names) + len(strings), 0)
+        strings += string + b"\0"
+    txl[8:] = struct.pack(">2H", len(names), 0) + table + strings
+    resize(txl)
+
+    # the picture, and the material it uses
+    picture = next(i for i, section in enumerate(sections)
+                   if section[:4] == b"pic1" and section[12:28].rstrip(b"\0") == source)
+    pane = bytearray(sections[picture])
+    old = struct.unpack_from(">H", pane, 0x5C)[0]
+
+    mat = sections[find(b"mat1")]
+    materials = struct.unpack_from(">H", mat, 8)[0]
+    starts = list(struct.unpack_from(">%dI" % materials, mat, 12))
+    ends = starts[1:] + [len(mat)]
+    blocks = [bytearray(mat[a:b]) for a, b in zip(starts, ends)]
+    block = bytearray(blocks[old])
+    block[:20] = name.ljust(20, b"\0")
+    # name, three colours, four constant colours, flags; then the first texture map starts with its texture
+    struct.pack_into(">H", block, 20 + 3 * 8 + 4 * 4 + 4, textures)
+    blocks.append(block)
+    position, table = 12 + 4 * len(blocks), b""
+    for one in blocks:
+        table += struct.pack(">I", position)
+        position += len(one)
+    mat[8:] = struct.pack(">2H", len(blocks), 0) + table + b"".join(blocks)
+    resize(mat)
+
+    pane[12:28] = name.ljust(16, b"\0")
+    struct.pack_into(">H", pane, 0x5C, materials)
+    sections.insert(picture + 1, pane)
+
+    body = b"".join(bytes(section) for section in sections)
+    head = bytearray(head)
+    struct.pack_into(">I", head, 8, 16 + len(body))
+    struct.pack_into(">H", head, 14, len(sections))
+    return bytes(head) + body
+
+
 def add_event_layout(files):
-    """Copies a small layout of Pulsar's with two pictures, and gives the copy the badges of the events."""
+    """Copies a small layout of Pulsar's with two pictures, adds a third one and gives them the badges of the events."""
     layout = files / "game_image" / "blyt" / "ko_winner.brlyt"
     control = files / "game_image" / "ctrl" / "ko_winner.brctr"
 
@@ -56,9 +118,9 @@ def add_event_layout(files):
 
     data = rename(layout.read_bytes(), b"tt_baby_luigi_64x64.tpl", b"ev_fog.tpl")
     data = rename(data, b"ko_crown.tpl", b"ev_rain_.tpl")
-    data = bytearray(rename(data, b"ko_winner", b"ugp_event"))
+    data = bytearray(add_picture(rename(data, b"ko_winner", b"ugp_event"), b"crown", b"comet", b"ev_comet.tpl"))
     # both pictures the same size and in the same place: only one is shown at a time
-    for name in (b"chara", b"crown"):
+    for name in (b"chara", b"crown", b"comet"):
         pane = data.index(b"pic1", data.index(b"ugp_event_null"))
         while data[pane + 12:pane + 28].rstrip(b"\0") != name:
             pane = data.index(b"pic1", pane + 4)

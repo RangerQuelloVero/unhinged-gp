@@ -39,7 +39,7 @@ public:
         for(int i = 0; i < PANE_COUNT; ++i) this->SetPaneVisibility(panes[i], panes[i] == pane || (pane != nullptr && strcmp(panes[i], pane) == 0));
     }
 private:
-    static const int PANE_COUNT = 2;
+    static const int PANE_COUNT = 3;
     static const char* const panes[PANE_COUNT];
     void Load() {
         this->hudSlotId = 0;
@@ -47,8 +47,8 @@ private:
         loader.Load("game_image", "ugp_event", "ugp_event", nullptr);
     }
 };
-//The layout's own names for its two pictures
-const char* const CtrlRaceEventIcon::panes[CtrlRaceEventIcon::PANE_COUNT] = { "chara", "crown" };
+//The layout's names for its pictures
+const char* const CtrlRaceEventIcon::panes[CtrlRaceEventIcon::PANE_COUNT] = { "chara", "crown", "comet" };
 static Pulsar::UI::CustomCtrlBuilder EVENT_ICON(CtrlRaceEventIcon::Count, CtrlRaceEventIcon::Create);
 
 }//namespace Events
