@@ -17,7 +17,8 @@ Indirizzi PAL.
 
 ## Tappe
 
-1. Copia della tabella di comportamento con spazio per 32 oggetti, e tutti i punti spostati lì. Il gioco deve restare identico.
+1. **Fatta.** Copia della tabella di comportamento con spazio per 32 oggetti, e tutti i punti spostati lì
+   (`PulsarEngine/Unhinged/Items/Behaviours.cpp`). Provata in Dolphin su PAL; le altre regioni non sono provate.
 2. Controllo dei candidati: quali sono limiti veri e quali il "nessun oggetto".
 3. Primo oggetto numero 21 che non crea niente in pista (per esempio la bolla scudo): dato, tenuto, perso e usato.
 4. Icone proprie nella roulette e nel riquadro.

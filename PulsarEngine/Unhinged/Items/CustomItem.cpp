@@ -1,5 +1,5 @@
 #include <kamek.hpp>
-#include <MarioKartWii/Item/ItemBehaviour.hpp>
+#include <Unhinged/Items/Behaviours.hpp>
 #include <Unhinged/Items/CustomItem.hpp>
 
 namespace Unhinged {
@@ -35,7 +35,7 @@ void CustomItem::ForgetAll() {
 
 //Puts our function in front of the host's one. Done here since the table is surely filled by now
 void CustomItem::HookHost(ItemId host) {
-    Item::Behavior& behavior = Item::Behavior::behaviourTable[host];
+    Item::Behavior& behavior = behaviours[host];
     if(behavior.useFunction == &CustomItem::Use) return;
     originalUse[host] = behavior.useFunction;
     behavior.useFunction = &CustomItem::Use;
