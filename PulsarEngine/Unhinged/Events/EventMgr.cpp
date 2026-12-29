@@ -12,6 +12,7 @@ static const float FADE_OUT_SPEED = 1.0f / 120.0f;
 Event* Event::first = nullptr;
 Mgr::Planned Mgr::planned[Mgr::MAX_PLANNED];
 int Mgr::plannedCount = 0;
+bool Mgr::isPlanned = false;
 
 Event::Event() : next(first), active(false), strength(0.0f) {
     first = this;
@@ -27,11 +28,16 @@ static u32 NextRandom(u32 limit) {
 
 void Mgr::OnRaceLoad() {
     plannedCount = 0;
+    isPlanned = false;
     for(Event* event = Event::first; event != nullptr; event = event->next) {
         event->active = false;
         event->strength = 0.0f;
     }
+}
 
+//Done when the race starts: by then the number of laps is final
+void Mgr::Plan() {
+    isPlanned = true;
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
     //Offline only until the events can be synchronised
     if(settings.gamemode != MODE_GRAND_PRIX && settings.gamemode != MODE_VS_RACE) return;
@@ -67,6 +73,7 @@ void Mgr::OnRaceLoad() {
 void Mgr::OnRaceFrame() {
     const Raceinfo* raceinfo = Raceinfo::sInstance;
     const bool racing = raceinfo->stage == RACESTAGE_RACE;
+    if(racing && !isPlanned) Plan();
     const int lap = racing ? raceinfo->players[raceinfo->playerIdInEachPosition[0]]->currentLap : 0;
 
     for(Event* event = Event::first; event != nullptr; event = event->next) {

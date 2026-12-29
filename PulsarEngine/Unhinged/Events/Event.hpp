@@ -31,10 +31,11 @@ private:
 
 class Mgr {
 public:
-    static void OnRaceLoad(); //plans the events of the race
+    static void OnRaceLoad(); //forgets the events of the previous race
     static void OnRaceFrame();
 
 private:
+    static void Plan();
     static const int MAX_PLANNED = 3;
     struct Planned {
         int firstLap; //starts when 1st begins this lap...
@@ -43,6 +44,7 @@ private:
     };
     static Planned planned[MAX_PLANNED];
     static int plannedCount;
+    static bool isPlanned;
 };
 
 }//namespace Events
