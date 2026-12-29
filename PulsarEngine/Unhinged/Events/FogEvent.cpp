@@ -112,7 +112,7 @@ extern "C" void SetParticleFog(u32 additive) {
 //Same, for the materials of the models (item boxes...). Arguments come from nw4r::g3d::detail::LoadMaterial
 extern "C" void SetMaterialFog(u8** material, u8** replacement) {
     //Display list with the blending settings
-    const u8* pixel = replacement != nullptr ? replacement[4] : nullptr;
+    const u8* pixel = replacement != nullptr ? replacement[4] : static_cast<u8*>(nullptr);
     if(pixel == nullptr) {
         const u32 offset = *reinterpret_cast<u32*>(*material + 0x3C);
         if(offset != 0) pixel = *material + offset;
@@ -149,7 +149,6 @@ extern "C" u32 IsControlVisible(const UIControl* control) {
 
 //Makes every material use the fog, even those that normally ignore it (like the sky)
 static asmFunc EventFogIndex() {
-    ASM(
         nofralloc;
         lis r12, eventFogOn@ha;
         lbz r12, eventFogOn@l(r12);
@@ -159,13 +158,11 @@ static asmFunc EventFogIndex() {
         blr;
     original:
         b GetFogIndex;
-    )
 }
 kmCall(0x80064B9C, EventFogIndex);
 
 //r28 = material, r30 = replacement data
 static asmFunc EventMaterialFog() {
-    ASM(
         nofralloc;
         lis r12, eventFogOn@ha;
         lbz r12, eventFogOn@l(r12);
@@ -176,37 +173,31 @@ static asmFunc EventMaterialFog() {
         b SetMaterialFog;
     original:
         b LoadFog;
-    )
 }
 kmCall(0x80064BA0, EventMaterialFog);
 
 static asmFunc EventShadows1() {
-    ASM(
         nofralloc;
         lis r12, eventShadowsHidden@ha;
         lbz r12, eventShadowsHidden@l(r12);
         cmpwi r12, 0;
         bnelr-;
         b DrawShadows1;
-    )
 }
 kmBranch(0x805B3A74, EventShadows1);
 
 static asmFunc EventShadows2() {
-    ASM(
         nofralloc;
         lis r12, eventShadowsHidden@ha;
         lbz r12, eventShadowsHidden@l(r12);
         cmpwi r12, 0;
         bnelr-;
         b DrawShadows2;
-    )
 }
 kmBranch(0x805B3A80, EventShadows2);
 
 //Hides the lens flare (r0 is in use)
 static asmFunc EventLensFlare() {
-    ASM(
         nofralloc;
         lbz r22, 0x18(r3); //original instruction
         lis r12, eventFogOn@ha;
@@ -215,13 +206,11 @@ static asmFunc EventLensFlare() {
         beqlr+;
         li r22, 0;
         blr;
-    )
 }
 kmCall(0x8054F444, EventLensFlare);
 
 //Replaces the fog of a particle emitter (r30 = its draw settings)
 static asmFunc EventParticleFog() {
-    ASM(
         nofralloc;
         lis r12, eventFogOn@ha;
         lbz r12, eventFogOn@l(r12);
@@ -234,14 +223,12 @@ static asmFunc EventParticleFog() {
         b SetParticleFog;
     original:
         b GXSetFog;
-    )
 }
 kmCall(0x8003C748, EventParticleFog);
 kmCall(0x8003C770, EventParticleFog);
 
 //Skips the HUD elements that have to be hidden
 static asmFunc EventHUDDraw() {
-    ASM(
         nofralloc;
         lis r12, eventHUDHidden@ha;
         lbz r12, eventHUDHidden@l(r12);
@@ -266,6 +253,5 @@ static asmFunc EventHUDDraw() {
     original:
         stwu r1, -0x10(r1); //original instruction
         b HUDDrawContinue;
-    )
 }
 kmBranch(0x8063DB84, EventHUDDraw);

@@ -62,3 +62,4 @@ PulsarPackCreator/Executable/Pulsar Pack Creator.dll.config
 *.wbfs
 *.rvz
 license.dat
+/out

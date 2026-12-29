@@ -8,15 +8,22 @@ Le modifiche di Unhinged GP stanno in `PulsarEngine/Unhinged/`.
 ## Compilare
 
 Serve CodeWarrior Special Edition for MPC55xx/MPC56xx v2.10 di NXP (non è incluso: ha una sua licenza).
-Imposta la variabile d'ambiente `CWCC` con il percorso di `mwcceppc.exe`, poi lancia `BuildPulsar.bat`.
-Il risultato è `build/Code.pul`.
+Installato nella cartella predefinita, basta lanciare `build.ps1`; altrimenti imposta `CWCC` con il percorso di `mwcceppc.exe`.
+Il risultato è `out/Code.pul`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usiamo `604e`.
+`BuildPulsar.bat` è quello originale di Pulsar e con questa licenza non funziona.
 
 ## Stato
 
 | Parte | Stato |
 |---|---|
-| Base Pulsar | importata, non ancora compilata |
-| Eventi casuali e nebbia | scritti in C++, non ancora compilati né provati |
+| Base Pulsar | compila, non ancora avviata in gioco |
+| Eventi casuali e nebbia | scritti in C++, compilano; non ancora provati in gara |
 | 20 giri | da fare |
 | Algoritmo degli oggetti e oggetti nuovi | da fare |
 | Menu di personalizzazione | da fare |
