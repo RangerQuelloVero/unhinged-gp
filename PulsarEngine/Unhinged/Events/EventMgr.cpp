@@ -86,7 +86,18 @@ void Mgr::Plan() {
     }
 
     //The laps not taken by events and breaks are spread at random before and between them
-    const int spare = laps - count * EVENT_LAPS - (count - 1) * BREAK_LAPS;
+    int spare = laps - count * EVENT_LAPS - (count - 1) * BREAK_LAPS;
+    //Two extreme events in a row need a longer break. With a light one between them it is long enough already
+    int longBreakAt = count;
+    int extra = 0;
+    for(int i = 1; i < count; ++i) {
+        if(order[i] == EXTREME && order[i - 1] == EXTREME) {
+            longBreakAt = i;
+            extra = EXTREME_BREAK_LAPS - BREAK_LAPS;
+        }
+    }
+    if(extra > spare) extra = spare; //short races
+    spare -= extra;
     int delay[MAX_PLANNED];
     for(int i = 0; i < count; ++i) {
         const int value = NextRandom(spare + 1);
@@ -98,7 +109,7 @@ void Mgr::Plan() {
     const Event* previous[INTENSITY_COUNT] = { nullptr, nullptr };
     int extremeFirstLap = 0;
     for(int i = 0; i < count; ++i) {
-        const int firstLap = 2 + delay[i] + i * (EVENT_LAPS + BREAK_LAPS);
+        const int firstLap = 2 + delay[i] + i * (EVENT_LAPS + BREAK_LAPS) + (i >= longBreakAt ? extra : 0);
         Intensity intensity = order[i];
         if(intensity == EXTREME) {
             //A first extreme event which starts late is the only one: the next becomes a light one

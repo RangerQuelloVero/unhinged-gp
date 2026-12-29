@@ -11,6 +11,7 @@ namespace Events {
 //Will become in-game settings
 static const int EVENT_LAPS = 2;
 static const int BREAK_LAPS = 2; //laps without events between two of them, at least
+static const int EXTREME_BREAK_LAPS = 6; //same between two extreme events
 static const int MAX_EXTREME = 2; //per race
 static const int SECOND_EXTREME_BEFORE_LAP = 7; //there is a second one only if the first starts before this lap
 static const int MAX_LIGHT = 3; //per race, with one extreme event
