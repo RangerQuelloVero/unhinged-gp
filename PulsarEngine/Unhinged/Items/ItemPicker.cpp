@@ -4,6 +4,7 @@
 #include <MarioKartWii/Item/ItemSlot.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/Raceinfo/Raceinfo.hpp>
+#include <Unhinged/Items/CustomItem.hpp>
 #include <Unhinged/Items/ItemTable.hpp>
 
 namespace Unhinged {
@@ -32,6 +33,7 @@ static int GetGapToFirst(u8 playerId) {
 //Takes the place of the game's choice when a player goes through an item box
 static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool isHuman, bool noTriples, Item::Player* player) {
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
+    CustomItem::SetHeld(player->id, -1);
     //Battles, online and special item boxes keep the original rules for now
     if((settings.gamemode != MODE_GRAND_PRIX && settings.gamemode != MODE_VS_RACE) || boxType != 0) {
         return slot->DecideItem(boxType, position, isHuman, noTriples, player);
@@ -51,29 +53,40 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     u32 shares[CAT_COUNT];
     for(int i = 0; i < CAT_COUNT; ++i) shares[i] = 0;
     for(int i = 0; i < ITEM_TOTAL; ++i) shares[ItemTable[i].category] += ItemTable[i].share;
+    for(int i = 0; i < CustomItem::Count(); ++i) shares[CustomItem::Get(i).category] += CustomItem::Get(i).share;
 
-    u32 weights[ITEM_TOTAL];
+    //The original items first, then the new ones
+    u32 weights[ITEM_TOTAL + CustomItem::MAX_ITEMS];
     u32 total = 0;
-    for(int item = 0; item < ITEM_TOTAL; ++item) {
-        const ItemInfo& info = ItemTable[item];
-        weights[item] = 0;
-        if(info.share == 0) continue;
-        if(isFirst && info.notFirst) continue;
-        if(noTriples && item >= TRIPLE_GREEN_SHELL) continue;
-        if(info.cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[info.cooldown] != 0) continue;
-        if(!Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(item))) continue;
+    const int count = ITEM_TOTAL + CustomItem::Count();
+    for(int i = 0; i < count; ++i) {
+        const CustomItem* custom = i < ITEM_TOTAL ? static_cast<const CustomItem*>(nullptr) : &CustomItem::Get(i - ITEM_TOTAL);
+        const int game = custom == nullptr ? i : custom->host; //the item the game will actually handle
+        const u8 category = custom == nullptr ? ItemTable[i].category : custom->category;
+        const u32 share = custom == nullptr ? ItemTable[i].share : custom->share;
 
-        const u8* chances = CategoryWeights[info.category];
+        weights[i] = 0;
+        if(share == 0) continue;
+        if(isFirst && (custom == nullptr ? ItemTable[i].notFirst : custom->notFirst)) continue;
+        if(noTriples && game >= TRIPLE_GREEN_SHELL) continue;
+        if(custom == nullptr && ItemTable[i].cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[ItemTable[i].cooldown] != 0) continue;
+        if(!Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(game))) continue;
+
+        const u8* chances = CategoryWeights[category];
         const u32 chance = isFirst ? chances[0] * (fromStart + toEnd) : chances[step + 1] * toEnd + chances[step + 2] * fromStart;
-        weights[item] = chance * info.share * PRECISION / shares[info.category];
-        total += weights[item];
+        weights[i] = chance * share * PRECISION / shares[category];
+        total += weights[i];
     }
     if(total == 0) return MUSHROOM;
 
     u32 roll = NextRandom(total);
-    for(int item = 0; item < ITEM_TOTAL; ++item) {
-        if(roll < weights[item]) return static_cast<ItemId>(item);
-        roll -= weights[item];
+    for(int i = 0; i < count; ++i) {
+        if(roll < weights[i]) {
+            if(i < ITEM_TOTAL) return static_cast<ItemId>(i);
+            CustomItem::SetHeld(playerId, i - ITEM_TOTAL);
+            return CustomItem::Get(i - ITEM_TOTAL).host;
+        }
+        roll -= weights[i];
     }
     return MUSHROOM;
 }
