@@ -1,11 +1,15 @@
 """Builds the Riivolution pack of Unhinged GP in out/pack, with the original tracks only.
 
 Config.pul is what Pulsar's Pack Creator would produce; here it is written directly.
+With --courses (the Race/Course folder extracted from your own game) the tracks get the comets of the
+comet rain event; without it that event never happens.
 With --iso it also writes out/unhinged-gp.json, a preset Dolphin can launch.
 Run build.ps1 first.
 """
 import argparse, json, shutil, struct, subprocess, tempfile
 from pathlib import Path
+
+from add_comets import add_comets
 
 NAME = "UnhingedGP"
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,6 +89,7 @@ def add_icons(archive):
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--iso", help="your own copy of the game, only read by Dolphin")
+    args.add_argument("--courses", help="Race/Course folder of your own copy of the game")
     args = args.parse_args()
 
     code = ROOT / "out" / "Code.pul"
@@ -98,6 +103,8 @@ def main():
         shutil.copy(RESOURCES / asset, files / "Assets" / asset)
     add_icons(files / "Assets" / "RaceAssets.szs")
     (files / "Binaries" / "Config.pul").write_bytes(config())
+    if args.courses:
+        print("Comets added to", add_comets(args.courses, files / "Tracks"), "tracks")
 
     xml = pack / "riivolution" / (NAME + ".xml")
     xml.parent.mkdir(exist_ok=True)

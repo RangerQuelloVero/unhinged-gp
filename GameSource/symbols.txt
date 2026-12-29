@@ -1936,3 +1936,4 @@ GetSpeed__Q24Kart4LinkCFv = 0x80590d08
 FrSqrt__Q23EGG4MathFf = 0x8022f85c
 GetPosition__Q24Kart4LinkCFv = 0x8059020c
 CreateItemDirect__Q24Item7ManagerF9ItemObjIdRC4Vec3RC4Vec3Ui = 0x80799fbc
+VolcanoBallSpawnerUpdate = 0x806e3920

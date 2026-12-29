@@ -33,6 +33,7 @@ static const int DROP_COUNT = sizeof(drops) / sizeof(drops[0]);
 class ItemRainEvent : public Event {
 public:
     ItemRainEvent() : Event(LIGHT), seed(0) {}
+    const char* GetName() const override { return "Pioggia oggetti"; }
     void Update();
     const char* GetIconPane() const override { return "crown"; }
 private:

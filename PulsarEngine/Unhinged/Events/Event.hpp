@@ -30,6 +30,7 @@ public:
     float GetStrength() const { return this->strength; } //0 to 1, changes gradually
     //Picture of the layout ugp_event shown while the event goes on, nullptr for none
     virtual const char* GetIconPane() const { return nullptr; }
+    virtual const char* GetName() const = 0; //shown by the development window, plain ASCII
 
 protected:
     explicit Event(Intensity intensity);
@@ -49,6 +50,7 @@ public:
     static void OnRaceLoad(); //forgets the events of the previous race
     static void OnRaceFrame();
     static const Event* GetActive(); //nullptr when no event is going on
+    static const Event* Get(int index); //every event of the mod, nullptr past the last
 
 private:
     static void Plan();
