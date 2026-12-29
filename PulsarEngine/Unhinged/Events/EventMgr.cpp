@@ -125,7 +125,7 @@ void Mgr::OnRaceFrame() {
     for(Event* event = Event::first; event != nullptr; event = event->next) {
         event->active = false;
         for(int i = 0; i < plannedCount; ++i) {
-            if(planned[plannedCount].event == event && lap >= planned[plannedCount].firstLap && lap <= planned[plannedCount].lastLap) event->active = true;
+            if(planned[i].event == event && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
         }
         float strength = event->strength + (event->active ? FADE_IN_SPEED : -FADE_OUT_SPEED);
         if(strength < 0.0f) strength = 0.0f;
