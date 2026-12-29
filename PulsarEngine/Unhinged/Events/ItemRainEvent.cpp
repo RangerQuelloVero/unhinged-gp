@@ -32,6 +32,7 @@ static const int DROP_COUNT = sizeof(drops) / sizeof(drops[0]);
 
 class ItemRainEvent : public Event {
 public:
+    ItemRainEvent() : Event(LIGHT), seed(0) {}
     void Update();
 private:
     u32 NextRandom(u32 limit) {

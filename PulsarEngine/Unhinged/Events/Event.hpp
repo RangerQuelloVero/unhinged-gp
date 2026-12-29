@@ -2,15 +2,26 @@
 #define _UNHINGED_EVENT_
 #include <kamek.hpp>
 
-//Random events that happen during a race, for one or more laps of the player in 1st.
-//To add one: derive from Event and create a single static instance, nothing else has to change.
+//Random events that happen during a race, for some laps of the player in 1st.
+//To add one: derive from Event, give it an intensity and create a single static instance, nothing else has to change.
 
 namespace Unhinged {
 namespace Events {
 
 //Will become in-game settings
-static const int EVENTS_PER_RACE = 4; //0 turns the events off
 static const int EVENT_LAPS = 2;
+static const int BREAK_LAPS = 2; //laps without events between two of them, at least
+static const int MAX_EXTREME = 2; //per race
+static const int SECOND_EXTREME_BEFORE_LAP = 7; //there is a second one only if the first starts before this lap
+static const int MAX_LIGHT = 3; //per race, with one extreme event
+static const int MAX_LIGHT_WITH_TWO_EXTREME = 1;
+
+//How much an event changes the race
+enum Intensity {
+    LIGHT, //the race goes on as usual, with something more to deal with
+    EXTREME, //changes how you have to drive
+    INTENSITY_COUNT
+};
 
 class Event {
 public:
@@ -18,11 +29,12 @@ public:
     float GetStrength() const { return this->strength; } //0 to 1, changes gradually
 
 protected:
-    Event();
+    explicit Event(Intensity intensity);
     virtual bool IsEnabled() const { return true; }
 
 private:
     Event* next;
+    const Intensity intensity;
     bool active;
     float strength;
     static Event* first;
@@ -36,7 +48,8 @@ public:
 
 private:
     static void Plan();
-    static const int MAX_PLANNED = 4;
+    static Event* Pick(Intensity intensity, const Event* previous);
+    static const int MAX_PLANNED = MAX_EXTREME + MAX_LIGHT;
     struct Planned {
         int firstLap; //starts when 1st begins this lap...
         int lastLap; //...and ends when 1st completes this one

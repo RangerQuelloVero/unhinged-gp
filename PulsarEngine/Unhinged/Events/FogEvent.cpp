@@ -53,7 +53,10 @@ static u8 eventShadowsHidden;
 
 namespace Unhinged {
 namespace Events {
-class FogEvent : public Event {};
+class FogEvent : public Event {
+public:
+    FogEvent() : Event(EXTREME) {}
+};
 static FogEvent fogEvent;
 }//namespace Events
 }//namespace Unhinged

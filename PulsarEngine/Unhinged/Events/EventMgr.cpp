@@ -14,7 +14,7 @@ Mgr::Planned Mgr::planned[Mgr::MAX_PLANNED];
 int Mgr::plannedCount = 0;
 bool Mgr::isPlanned = false;
 
-Event::Event() : next(first), active(false), strength(0.0f) {
+Event::Event(Intensity intensity) : next(first), intensity(intensity), active(false), strength(0.0f) {
     first = this;
 }
 
@@ -35,6 +35,20 @@ void Mgr::OnRaceLoad() {
     }
 }
 
+//A random event of that intensity, not the previous one when there are others
+Event* Mgr::Pick(Intensity intensity, const Event* previous) {
+    int count = 0;
+    for(Event* event = Event::first; event != nullptr; event = event->next) {
+        if(event->intensity == intensity && event->IsEnabled() && event != previous) ++count;
+    }
+    if(count == 0) return previous == nullptr ? static_cast<Event*>(nullptr) : Pick(intensity, nullptr);
+
+    int pick = NextRandom(count);
+    Event* event = Event::first;
+    while(event->intensity != intensity || !event->IsEnabled() || event == previous || pick-- > 0) event = event->next;
+    return event;
+}
+
 //Done when the race starts: by then the number of laps is final
 void Mgr::Plan() {
     isPlanned = true;
@@ -45,32 +59,59 @@ void Mgr::Plan() {
 
     //The first and the last lap never have events
     const int laps = settings.lapCount - 2;
-    int count = EVENTS_PER_RACE > MAX_PLANNED ? MAX_PLANNED : EVENTS_PER_RACE;
-    if(count > laps) count = laps;
 
-    int enabled = 0;
-    for(Event* event = Event::first; event != nullptr; event = event->next) if(event->IsEnabled()) ++enabled;
-    if(enabled == 0) return;
+    //How many of each intensity
+    int extreme = MAX_EXTREME > 1 && NextRandom(2) == 0 ? MAX_EXTREME : 1;
+    int light = extreme > 1 ? MAX_LIGHT_WITH_TWO_EXTREME : MAX_LIGHT - NextRandom(2);
+    if(Pick(EXTREME, nullptr) == nullptr) extreme = 0;
+    if(Pick(LIGHT, nullptr) == nullptr) light = 0;
 
-    //Split the race evenly and place one event in each part, so they never overlap
+    //Short races have room for fewer
+    int count = extreme + light;
+    while(count > 0 && count * EVENT_LAPS + (count - 1) * BREAK_LAPS > laps) {
+        if(light > 0) --light;
+        else --extreme;
+        --count;
+    }
+    if(count == 0) return;
+
+    //Random order
+    Intensity order[MAX_PLANNED];
+    for(int i = 0; i < count; ++i) order[i] = i < extreme ? EXTREME : LIGHT;
+    for(int i = count - 1; i > 0; --i) {
+        const int j = NextRandom(i + 1);
+        const Intensity swapped = order[i];
+        order[i] = order[j];
+        order[j] = swapped;
+    }
+
+    //The laps not taken by events and breaks are spread at random before and between them
+    const int spare = laps - count * EVENT_LAPS - (count - 1) * BREAK_LAPS;
+    int delay[MAX_PLANNED];
     for(int i = 0; i < count; ++i) {
-        const int start = laps * i / count;
-        const int size = laps * (i + 1) / count - start;
-        const int length = EVENT_LAPS > size ? size : EVENT_LAPS;
-        const int choices = size > length ? size - length : 1; //leaves a lap before the next event
+        const int value = NextRandom(spare + 1);
+        int j = i;
+        for(; j > 0 && delay[j - 1] > value; --j) delay[j] = delay[j - 1];
+        delay[j] = value;
+    }
 
-        int pick = NextRandom(enabled);
-        Event* event = Event::first;
-        while(!event->IsEnabled() || pick-- > 0) event = event->next;
-
-        //Not the same event twice in a row, when there is more than one
-        if(enabled > 1 && i > 0 && event == planned[i - 1].event) {
-            do { event = event->next != nullptr ? event->next : Event::first; } while(!event->IsEnabled());
+    const Event* previous[INTENSITY_COUNT] = { nullptr, nullptr };
+    int extremeFirstLap = 0;
+    for(int i = 0; i < count; ++i) {
+        const int firstLap = 2 + delay[i] + i * (EVENT_LAPS + BREAK_LAPS);
+        Intensity intensity = order[i];
+        if(intensity == EXTREME) {
+            //A first extreme event which starts late is the only one: the next becomes a light one
+            if(extremeFirstLap == 0) extremeFirstLap = firstLap;
+            else if(extremeFirstLap >= SECOND_EXTREME_BEFORE_LAP) intensity = LIGHT;
         }
 
-        planned[i].firstLap = 2 + start + NextRandom(choices);
-        planned[i].lastLap = planned[i].firstLap + length - 1;
-        planned[i].event = event;
+        Event* event = Pick(intensity, previous[intensity]);
+        if(event == nullptr) continue;
+        previous[intensity] = event;
+        planned[plannedCount].firstLap = firstLap;
+        planned[plannedCount].lastLap = firstLap + EVENT_LAPS - 1;
+        planned[plannedCount].event = event;
         ++plannedCount;
     }
 }
@@ -84,7 +125,7 @@ void Mgr::OnRaceFrame() {
     for(Event* event = Event::first; event != nullptr; event = event->next) {
         event->active = false;
         for(int i = 0; i < plannedCount; ++i) {
-            if(planned[i].event == event && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
+            if(planned[plannedCount].event == event && lap >= planned[plannedCount].firstLap && lap <= planned[plannedCount].lastLap) event->active = true;
         }
         float strength = event->strength + (event->active ? FADE_IN_SPEED : -FADE_OUT_SPEED);
         if(strength < 0.0f) strength = 0.0f;
