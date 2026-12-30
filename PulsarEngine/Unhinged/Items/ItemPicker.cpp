@@ -7,6 +7,7 @@
 #include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Items/ItemTable.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
+#include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
 namespace Items {
@@ -34,8 +35,8 @@ static int GetGapToFirst(u8 playerId) {
 //Takes the place of the game's choice when a player goes through an item box
 static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool isHuman, bool noTriples, Item::Player* player) {
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
-    //Battles, online and special item boxes keep the original rules for now
-    if((settings.gamemode != MODE_GRAND_PRIX && settings.gamemode != MODE_VS_RACE) || boxType != 0) {
+    //Battles and special item boxes keep the original rules for now
+    if(!IsUnhingedRace(settings.gamemode) || boxType != 0) {
         return slot->DecideItem(boxType, position, isHuman, noTriples, player);
     }
 
@@ -43,7 +44,7 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     bool isFirst = Raceinfo::sInstance->playerIdInEachPosition[0] == playerId;
     int gap = GetGapToFirst(playerId);
     //The development window can pretend the player is somewhere else
-    if(isHuman && Dev::state.forcedGap != Dev::REAL_GAP) {
+    if(isHuman && Dev::IsAllowed(settings.gamemode) && Dev::state.forcedGap != Dev::REAL_GAP) {
         isFirst = Dev::state.forcedGap == Dev::FIRST_PLACE;
         gap = isFirst ? 0 : Dev::state.forcedGap;
     }
@@ -55,17 +56,21 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     const u32 fromStart = gap - GapSteps[step];
     const u32 toEnd = GapSteps[step + 1] - gap;
 
+    //Online each console picks for its own player and the game tells the others which item it is. The new items
+    //are left out there: what they do is not sent to the other consoles
+    const int newItems = IsOnlineRace(settings.gamemode) ? 0 : NewItem::Count();
+
     u32 shares[CAT_COUNT];
     for(int i = 0; i < CAT_COUNT; ++i) shares[i] = 0;
     for(int i = 0; i < ITEM_TOTAL; ++i) shares[ItemTable[i].category] += ItemTable[i].share;
-    for(int i = 0; i < NewItem::Count(); ++i) shares[NewItem::Get(i).category] += NewItem::Get(i).share;
-    NewItem::Prepare();
+    for(int i = 0; i < newItems; ++i) shares[NewItem::Get(i).category] += NewItem::Get(i).share;
+    if(newItems > 0) NewItem::Prepare();
 
     //The original items first, then the new ones
     u32 weights[ITEM_TOTAL + NewItem::MAX_ITEMS];
     u8 ids[ITEM_TOTAL + NewItem::MAX_ITEMS];
     u32 total = 0;
-    const int count = ITEM_TOTAL + NewItem::Count();
+    const int count = ITEM_TOTAL + newItems;
     for(int i = 0; i < count; ++i) {
         const NewItem* added = i < ITEM_TOTAL ? static_cast<const NewItem*>(nullptr) : &NewItem::Get(i - ITEM_TOTAL);
         const u8 category = added == nullptr ? ItemTable[i].category : added->category;
