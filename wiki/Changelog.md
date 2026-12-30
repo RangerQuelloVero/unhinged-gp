@@ -2,6 +2,10 @@
 
 Le più recenti in alto.
 
+## 0.1.3 (beta), 30/12/2026
+
+- La [pioggia di oggetti](Eventi.md) c'è anche online (sperimentale).
+
 ## 0.1.2 (beta), 30/12/2026
 
 - Il [nuovo algoritmo degli oggetti](Oggetti.md) vale anche online, con gli oggetti originali.

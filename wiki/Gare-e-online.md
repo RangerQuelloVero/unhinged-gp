@@ -9,7 +9,7 @@ Grand Prix, VS e gare online durano 20 giri ([`LapCount.cpp`](../PulsarEngine/Un
 - Server: **BOZO WFC**, basato su [WiiLink WFC](https://wfc.wiilink.ca). Solo versione europea (PAL).
 - Serve una licenza mai usata su un altro server, altrimenti errore 22006.
 - Provato in due fra Dolphin, e fra Dolphin e la build PC WiiCompiled. L'algoritmo degli oggetti online è stato provato con cubi simulati dal codice di prova.
-- Disponibili: 20 giri, eventi estremi uguali per tutti, [algoritmo degli oggetti](Oggetti.md). Non disponibili: oggetti nuovi, pioggia di oggetti.
+- Disponibili: 20 giri, eventi estremi uguali per tutti, [algoritmo degli oggetti](Oggetti.md), [pioggia di oggetti](Eventi.md) (sperimentale). Non disponibili: oggetti nuovi.
 
 ## PC (WiiCompiled)
 

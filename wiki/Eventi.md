@@ -10,7 +10,7 @@ Codice in [`PulsarEngine/Unhinged/Events/`](../PulsarEngine/Unhinged/Events/). U
 - Il secondo estremo esiste solo se il primo parte **prima del giro 7**, altrimenti diventa un leggero.
 - Almeno **2 giri di pausa** tra due eventi; **6** tra due estremi di fila.
 - L'entrata è graduale (circa 3 secondi), l'uscita pure (circa 2).
-- Online tutte le console calcolano gli stessi eventi; la pioggia di oggetti è spenta, quindi restano solo gli estremi.
+- Online tutte le console calcolano gli stessi eventi.
 
 ## Nebbia (estremo)
 
@@ -24,9 +24,9 @@ Richiede le piste preparate dalla propria copia del gioco (`make_pack.py --cours
 
 ## Pioggia di oggetti (leggero)
 
-Ogni quarto di secondo cade un oggetto davanti a un pilota: Banana 40%, Fungo 25%, Falsa Scatola 15%, Bob-omba 10%, Stella 10%. Offline cadono davanti ai piloti.
+Ogni quarto di secondo cade un oggetto davanti a un pilota: Banana 40%, Fungo 25%, Falsa Scatola 15%, Bob-omba 10%, Stella 10%. Offline cadono davanti ai piloti, online su punti del percorso uguali per tutti.
 
-Online è spenta nelle versioni distribuite: nelle build di prova (`-OnlineTest`) gli oggetti cadono sugli stessi punti del percorso per tutti, ma quelli rimasti a terra col tempo non coincidono più fra console.
+Online ([dalla 0.1.3](Changelog.md)) è **sperimentale**: i punti di caduta coincidono, ma gli oggetti rimasti a terra col tempo possono differire fra console, quindi si può urtare qualcosa che un altro non vede.
 
 ## Aggiungere un evento
 

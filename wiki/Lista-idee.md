@@ -22,7 +22,7 @@ Stato al 30/12/2026. **Fatto** = è nel codice di `main`; **Da fare** = non anco
 | Evento Kamek | Da fare | |
 | La strada si ghiaccia | Da fare | |
 | Meteore che cadono, come a Vulcano Brontolone | **Fatto** | è la [pioggia di comete](Eventi.md); non è nel pacchetto distribuito |
-| Pioggia di oggetti | **Fatto** | offline; online solo nelle [build di prova](Eventi.md) |
+| Pioggia di oggetti | **Fatto** | online [sperimentale](Eventi.md) |
 | Orda di Goomba | Da fare | |
 
 Quando una voce cambia stato, aggiorna questa tabella e il [Registro](Changelog.md).

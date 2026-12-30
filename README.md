@@ -23,13 +23,13 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Parte | Stato |
 |---|---|
 | Base Pulsar | compila e gira in Dolphin |
-| Eventi casuali | nebbia (estremo), pioggia di comete (estremo, serve `make_pack.py --courses`) e pioggia di oggetti (leggero): al massimo 2 estremi, il secondo solo se il primo parte prima del giro 7, e allora 1 leggero; con 1 estremo, 2 o 3 leggeri. Almeno 2 giri di respiro tra un evento e l'altro, 6 tra due estremi; un loghetto vicino al contagiri dice quale evento è in corso; offline |
+| Eventi casuali | nebbia (estremo), pioggia di comete (estremo, serve `make_pack.py --courses`) e pioggia di oggetti (leggero): al massimo 2 estremi, il secondo solo se il primo parte prima del giro 7, e allora 1 leggero; con 1 estremo, 2 o 3 leggeri. Almeno 2 giri di respiro tra un evento e l'altro, 6 tra due estremi; un loghetto vicino al contagiri dice quale evento è in corso; offline e online |
 | Modalità sviluppo | `python tools/dev.py`: finestra per forzare eventi, spostarsi di un giro, provare la ruota oggetti e darsi un oggetto; solo Dolphin, offline |
 | 20 giri | provati in una gara VS in Dolphin |
 | Algoritmo degli oggetti | a fasce di distanza, in GP, VS e online (online senza gli oggetti nuovi) |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
 | Menu di personalizzazione | da fare |
-| Online | su BOZO WFC, solo versione europea (PAL): gara con 20 giri ed eventi uguali per tutti, provata in due fra Dolphin e anche con una build PC WiiCompiled (`build.ps1 -PC`). Online l'algoritmo degli oggetti vale per gli oggetti originali (dalla prossima versione); sono spenti pioggia di oggetti e oggetti nuovi. Server di prova locale: `build.ps1 -LocalServer` |
+| Online | su BOZO WFC, solo versione europea (PAL): gara con 20 giri ed eventi uguali per tutti, provata in due fra Dolphin e anche con una build PC WiiCompiled (`build.ps1 -PC`). Online l'algoritmo degli oggetti vale per gli oggetti originali; la pioggia di oggetti è sperimentale (quello che resta a terra può differire fra console); sono spenti gli oggetti nuovi. Server di prova locale: `build.ps1 -LocalServer` |
 | 24 giocatori | da fare |
 
 ## Provare in Dolphin

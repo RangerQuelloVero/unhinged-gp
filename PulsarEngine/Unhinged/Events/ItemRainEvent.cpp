@@ -10,7 +10,8 @@
 
 //Item rain: items keep falling on the road. Some are good to drive into, some are not.
 //Offline they fall ahead of the racers. Online each kart is in a slightly different place on each console, so the
-//items fall on points of the track's route picked from the race seed and timer alone: the same for everyone
+//items fall on points of the track's route picked from the race seed and timer alone: the same for everyone.
+//What is then removed from the road is not sent to the others, so after a while the consoles can differ
 #include <Unhinged/Modes.hpp>
 
 namespace Unhinged {
@@ -44,12 +45,6 @@ public:
     void Update();
     const char* GetIconPane() const override { return "crown"; }
 protected:
-protected:
-    //Online the items fall in the same places for everyone, but what is left of them on the road drifts apart
-    //from console to console (their removal is not sent): only in online test builds until that is solved
-#ifndef UGP_ONLINE_TEST
-    bool IsEnabled() const override { return !IsOnlineRace(Racedata::sInstance->racesScenario.settings.gamemode); }
-#endif
 private:
     static ItemId PickItem(u32 roll);
     static void DropOnRoute(u32 tick);
