@@ -11,11 +11,7 @@ int NewItem::count = 0;
 
 NewItem::NewItem(const char* iconPane, Category category, u8 share, bool notFirst) :
     iconPane(iconPane), category(category), share(share), notFirst(notFirst), id(0) {
-#ifdef UGP_PC
-    if(false) { //no new items without the longer behaviour table, see Behaviours.cpp
-#else
     if(count < MAX_ITEMS) {
-#endif
         id = static_cast<u8>(FIRST_ID + count);
         items[count++] = this;
     }

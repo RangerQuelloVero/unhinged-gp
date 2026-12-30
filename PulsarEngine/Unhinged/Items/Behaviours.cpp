@@ -1,93 +1,73 @@
 #include <kamek.hpp>
-#include <core/rvl/OS/OSCache.hpp>
 #include <Unhinged/Items/Behaviours.hpp>
-
-//Address halves inside the game's code, one pair for each place that uses the table (symbols.txt)
-extern u16 BehaviourRefHi00[], BehaviourRefLo00[];
-extern u16 BehaviourRefHi01[], BehaviourRefLo01[];
-extern u16 BehaviourRefHi02[], BehaviourRefLo02[];
-extern u16 BehaviourRefHi03[], BehaviourRefLo03[];
-extern u16 BehaviourRefHi04[], BehaviourRefLo04[];
-extern u16 BehaviourRefHi05[], BehaviourRefLo05[];
-extern u16 BehaviourRefHi06[], BehaviourRefLo06[];
-extern u16 BehaviourRefHi07[], BehaviourRefLo07[];
-extern u16 BehaviourRefHi08[], BehaviourRefLo08[];
-extern u16 BehaviourRefHi09[], BehaviourRefLo09[];
-extern u16 BehaviourRefHi10[], BehaviourRefLo10[];
-extern u16 BehaviourRefHi11[], BehaviourRefLo11[];
-extern u16 BehaviourRefHi12[], BehaviourRefLo12[];
-extern u16 BehaviourRefHi13[], BehaviourRefLo13[];
-extern u16 BehaviourRefHi14[], BehaviourRefLo14[];
-extern u16 BehaviourRefHi15[], BehaviourRefLo15[];
-extern u16 BehaviourRefHi16[], BehaviourRefLo16[];
-extern u16 BehaviourRefHi17[], BehaviourRefLo17[];
-extern u16 BehaviourRefHi18[], BehaviourRefLo18[];
-extern u16 BehaviourRefHi19[], BehaviourRefLo19[];
-extern u16 BehaviourRefHi20[], BehaviourRefLo20[];
 
 namespace Unhinged {
 namespace Items {
 
 Item::Behavior behaviours[BEHAVIOUR_SLOTS];
 
-struct Reference {
-    u16* high;
-    u16* low;
-};
-
-static const Reference references[] = {
-    { BehaviourRefHi00, BehaviourRefLo00 },
-    { BehaviourRefHi01, BehaviourRefLo01 },
-    { BehaviourRefHi02, BehaviourRefLo02 },
-    { BehaviourRefHi03, BehaviourRefLo03 },
-    { BehaviourRefHi04, BehaviourRefLo04 },
-    { BehaviourRefHi05, BehaviourRefLo05 },
-    { BehaviourRefHi06, BehaviourRefLo06 },
-    { BehaviourRefHi07, BehaviourRefLo07 },
-    { BehaviourRefHi08, BehaviourRefLo08 },
-    { BehaviourRefHi09, BehaviourRefLo09 },
-    { BehaviourRefHi10, BehaviourRefLo10 },
-    { BehaviourRefHi11, BehaviourRefLo11 },
-    { BehaviourRefHi12, BehaviourRefLo12 },
-    { BehaviourRefHi13, BehaviourRefLo13 },
-    { BehaviourRefHi14, BehaviourRefLo14 },
-    { BehaviourRefHi15, BehaviourRefLo15 },
-    { BehaviourRefHi16, BehaviourRefLo16 },
-    { BehaviourRefHi17, BehaviourRefLo17 },
-    { BehaviourRefHi18, BehaviourRefLo18 },
-    { BehaviourRefHi19, BehaviourRefLo19 },
-    { BehaviourRefHi20, BehaviourRefLo20 },
-};
-static const int REFERENCE_COUNT = sizeof(references) / sizeof(references[0]);
-
-static u16 HighHalf(u32 address) { return static_cast<u16>((address + 0x8000) >> 16); }
-
-static void Write(u16* half, u16 value) {
-    *half = value;
-    OS::DCFlushRange(half, sizeof(u16));
-    OS::ICInvalidateRange(half, sizeof(u16));
-}
-
-static void MoveBehaviourTable() {
-    const u32 original = reinterpret_cast<u32>(&Item::Behavior::behaviourTable[0]);
-    const u32 copy = reinterpret_cast<u32>(&behaviours[0]);
-
-    //All or nothing: if a single place does not hold the expected address, the game keeps its own table
-    for(int i = 0; i < REFERENCE_COUNT; ++i) {
-        if(*references[i].high != HighHalf(original) || *references[i].low != static_cast<u16>(original)) return;
+//The game keeps its table where there is no room for more items. Each instruction that holds half of its address
+//is replaced by one that holds half of ours. The patches are fixed ones, made before the game runs, as a
+//WiiCompiled build translates the code ahead and cannot have it rewritten later
+#define BEHAVIOUR_PATCH(address, ...) \
+    kmBranchDefAsm(address, address + 4) { \
+        nofralloc; \
+        __VA_ARGS__; \
+        blr; \
     }
-    //In case the game has already filled it
-    memcpy(&behaviours[0], &Item::Behavior::behaviourTable[0], 19 * sizeof(Item::Behavior));
 
-    for(int i = 0; i < REFERENCE_COUNT; ++i) {
-        Write(references[i].high, HighHalf(copy));
-        Write(references[i].low, static_cast<u16>(copy));
+BEHAVIOUR_PATCH(0x8065e0bc, lis r31, behaviours@ha)
+BEHAVIOUR_PATCH(0x8065e0d8, addi r31, r31, behaviours@l)
+BEHAVIOUR_PATCH(0x8065f778, lis r22, behaviours@ha)
+BEHAVIOUR_PATCH(0x8065f788, addi r22, r22, behaviours@l)
+BEHAVIOUR_PATCH(0x80733c40, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x80733c44, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x8076ef58, lis r4, behaviours@ha)
+BEHAVIOUR_PATCH(0x8076ef60, addi r4, r4, behaviours@l)
+BEHAVIOUR_PATCH(0x80790fcc, lis r5, behaviours@ha)
+BEHAVIOUR_PATCH(0x80790fdc, addi r5, r5, behaviours@l)
+BEHAVIOUR_PATCH(0x80791960, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x80791964, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x80798270, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x80798274, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x80798f20, lis r5, behaviours@ha)
+BEHAVIOUR_PATCH(0x80798f24, addi r5, r5, behaviours@l)
+BEHAVIOUR_PATCH(0x80798f58, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x80798f5c, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x80799b34, lis r4, behaviours@ha)
+BEHAVIOUR_PATCH(0x80799b40, addi r4, r4, behaviours@l)
+BEHAVIOUR_PATCH(0x80799c08, lis r4, behaviours@ha)
+BEHAVIOUR_PATCH(0x80799c10, addi r4, r4, behaviours@l)
+BEHAVIOUR_PATCH(0x807baa3c, lis r23, behaviours@ha)
+BEHAVIOUR_PATCH(0x807baa44, addi r23, r23, behaviours@l)
+BEHAVIOUR_PATCH(0x807bb6b4, lis r26, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bb6c4, addi r26, r26, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc3f4, lis r4, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc400, addi r4, r4, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc454, lis r8, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc468, addi r8, r8, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc7c0, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc7c4, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc898, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc89c, addi r3, r3, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc90c, lis r7, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc918, addi r7, r7, behaviours@l)
+BEHAVIOUR_PATCH(0x807bc944, lis r6, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bc950, addi r6, r6, behaviours@l)
+BEHAVIOUR_PATCH(0x807bcb68, lis r6, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bcb6c, addi r16, r6, behaviours@l)
+BEHAVIOUR_PATCH(0x807bcb7c, lis r3, behaviours@ha)
+BEHAVIOUR_PATCH(0x807bcb84, stb r30, behaviours@l(r3))
+
+//The table is filled while the game runs; this takes along anything it had already put in its own
+static void CopyBehaviourTable() {
+    const u32* original = reinterpret_cast<const u32*>(&Item::Behavior::behaviourTable[0]);
+    u32* copy = reinterpret_cast<u32*>(&behaviours[0]);
+    for(u32 i = 0; i < 19 * sizeof(Item::Behavior) / sizeof(u32); ++i) {
+        if(copy[i] == 0) copy[i] = original[i];
     }
 }
-//A WiiCompiled build cannot change the game's code while it runs: the game keeps its own table
-#ifndef UGP_PC
-static BootHook moveBehaviourTable(MoveBehaviourTable, 5);
-#endif
+static BootHook copyBehaviourTable(CopyBehaviourTable, 5);
 
 }//namespace Items
 }//namespace Unhinged
