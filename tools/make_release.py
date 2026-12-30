@@ -28,6 +28,7 @@ def main():
                 archive.writestr(name + "/", "")  # folders the patch expects
         archive.write(ROOT / "docs" / "release" / "LEGGIMI.txt", "LEGGIMI.txt")
         archive.write(ROOT / "LICENSE", "LICENSE.txt")
+        archive.write(ROOT / "PulsarEngine/Unhinged/Online/WIILINK-WFC-LICENSE", "WIILINK-WFC-LICENSE.txt")
     print(target, target.stat().st_size, "bytes")
     print("SHA-256", hashlib.sha256(target.read_bytes()).hexdigest())
 

@@ -29,7 +29,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Algoritmo degli oggetti | a fasce di distanza, offline in GP e VS |
 | Oggetti nuovi | sfera casuale (21) e bolla scudo (22), offline; per aggiungerne altri vedi `PulsarEngine/Unhinged/Items/NewItem.hpp` |
 | Menu di personalizzazione | da fare |
-| Online | in lavorazione: su un server di prova locale (`build.ps1 -LocalServer`) gara in due con 20 giri ed eventi uguali per tutti; gara in due provata anche su BOZO WFC (`build.ps1 -BozoServer`), non ancora nella versione normale. Gara provata anche fra Dolphin e una build PC WiiCompiled (`-PC`, senza gli oggetti nuovi) |
+| Online | su BOZO WFC, solo versione europea (PAL): gara con 20 giri ed eventi uguali per tutti, provata in due fra Dolphin e anche con una build PC WiiCompiled (`build.ps1 -PC`, senza gli oggetti nuovi). Online sono spenti pioggia di oggetti, oggetti nuovi e algoritmo degli oggetti. Server di prova locale: `build.ps1 -LocalServer` |
 | 24 giocatori | da fare |
 
 ## Provare in Dolphin

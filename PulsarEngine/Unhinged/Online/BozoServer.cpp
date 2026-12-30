@@ -1,7 +1,7 @@
 /* Connection to the private WiiLink WFC server (BOZO WFC). Stage-0 patches of WiiLink WFC, PAL only.
  * Altered from the original: see WIILINK-WFC-LICENSE in this folder.
  * Online communications credit to WiiLink WFC - https://wfc.wiilink.ca
- * build.ps1 -BozoServer for Dolphin. -PC for a WiiCompiled build: the program connects with its own copy of
+ * Part of every build except -LocalServer. -PC for a WiiCompiled build: the program connects with its own copy of
  * the WFC payload and stops on any change to the game's code, so only the server's names are written
  */
 #include <kamek.hpp>
@@ -25,6 +25,7 @@ static void Write32(u32 address, u32 value) { Write(address, &value, 4); }
 static void Branch(u32 from, u32 to) { Write32(from, 0x48000000 | ((to - from) & 0x03fffffc)); }
 
 static int UseBozoServer() {
+    if(*reinterpret_cast<const char*>(0x80000003) != 'P') return 0; //the addresses below are those of the PAL game
 #ifndef UGP_PC
     Write(0x800ee098, stage0Code, sizeof(stage0Code));
     Write(0x800ede84, stage0Data, sizeof(stage0Data));
