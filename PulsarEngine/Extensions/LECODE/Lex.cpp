@@ -1,4 +1,5 @@
 
+#include <Unhinged/Race/FinishCountdown.hpp>
 #include <Extensions/LECODE/Lex.hpp>
 #include <MarioKartWii/Archive/ArchiveMgr.hpp>
 #include <MarioKartWii/UI/Ctrl/CtrlRace/CtrlRaceRankNum.hpp>
@@ -113,15 +114,32 @@ kmWrite32(0x805850bc, 0x60000000);
 
 
 
-u32 ApplySET1TimeLimit(const Racedata& racedata) {
+static u32 GetTimeLimit(const Racedata& racedata) {
     u32 hiTime = 0x50000; //default
+    //Unhinged: no length limit, a countdown from the first finish instead. The game takes 0x6c20 away
+    const GameMode gamemode = racedata.racesScenario.settings.gamemode;
+    if(gamemode == MODE_PRIVATE_VS || gamemode == MODE_PUBLIC_VS) return Unhinged::GetOnlineRaceEnd() + 0x6c20;
     SET1* set = Pulsar::System::sInstance->lecodeMgr.lexMgr.set1;
     if(set != nullptr) {
         const GameMode mode = racedata.racesScenario.settings.gamemode;
         if(mode == MODE_PRIVATE_VS || mode == MODE_PUBLIC_VS) hiTime = set->onlineTime * 1000 + 0x93e0; //the game subtracts that after
     }
-    asm(lwz r5, 0x0004 (r31)); //default, make this volatile if another func is called
     return hiTime;
+}
+//The game expects r5 to hold the word at 0x4 of r31, which the calls above do not keep
+static asmFunc ApplySET1TimeLimit() {
+    ASM(
+        nofralloc;
+        stwu sp, -0x10(sp);
+        mflr r0;
+        stw r0, 0x14(sp);
+        bl GetTimeLimit;
+        lwz r5, 0x4(r31);
+        lwz r0, 0x14(sp);
+        mtlr r0;
+        addi sp, sp, 0x10;
+        blr;
+    )
 }
 kmCall(0x8053f3b8, ApplySET1TimeLimit);
 

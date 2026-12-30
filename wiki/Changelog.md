@@ -2,6 +2,10 @@
 
 Le più recenti in alto.
 
+## 0.1.6 (beta), 30/12/2026
+
+- Online la gara non ha più limiti di durata e non si chiude quando resta un solo pilota: dal primo arrivo parte un conto alla rovescia di 5 minuti.
+
 ## 0.1.5 (beta), 30/12/2026
 
 - Corretto il crash a inizio gara nella versione WiiCompiled fatta da Bozo Wizard.

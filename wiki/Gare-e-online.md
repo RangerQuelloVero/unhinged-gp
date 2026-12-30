@@ -16,6 +16,8 @@ Nelle impostazioni di Pulsar (**Misc Settings**) la voce **Bike Drift** sceglie 
 
 ## Online
 
+La gara non ha un limite di durata (il gioco originale la chiude a 5 minuti). Quando il primo taglia il traguardo, gli altri hanno **5 minuti** ([`FinishCountdown.cpp`](../PulsarEngine/Unhinged/Race/FinishCountdown.cpp), da provare).
+
 In una stanza fra amici l'host sceglie **Gran Premio: tutti contro tutti** o **a squadre**: 4 gare con i punti che si sommano. Il numero di gare si cambia nelle impostazioni dell'host (**Races Per GP**).
 
 - Server: **BOZO WFC**, basato su [WiiLink WFC](https://wfc.wiilink.ca). Solo versione europea (PAL).
