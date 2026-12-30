@@ -2,8 +2,9 @@
 
 Le più recenti in alto.
 
-## Dopo la 0.1.1, 30/12/2026
+## 0.1.2 (beta), 30/12/2026
 
+- Il [nuovo algoritmo degli oggetti](Oggetti.md) vale anche online, con gli oggetti originali.
 - Build di prova online (`-OnlineTest`): eventi forzabili, registro delle posizioni, [pioggia di oggetti](Eventi.md) sul percorso.
 
 ## 0.1.1 (beta), 30/12/2026

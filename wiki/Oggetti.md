@@ -2,7 +2,9 @@
 
 Codice: [`ItemTable.cpp`](../PulsarEngine/Unhinged/Items/ItemTable.cpp) (dati) e [`ItemPicker.cpp`](../PulsarEngine/Unhinged/Items/ItemPicker.cpp) (scelta).
 
-Vale in Grand Prix e VS offline, con le scatole oggetto normali. Online, in battaglia e con le scatole speciali decide il gioco originale.
+Vale in Grand Prix, VS e gare online, con le scatole oggetto normali. In battaglia e con le scatole speciali decide il gioco originale.
+
+Online ([dalla 0.1.2](Changelog.md)) ogni console sceglie per il proprio giocatore e gli [oggetti nuovi](Oggetti-nuovi.md) sono esclusi.
 
 ## Come funziona
 
