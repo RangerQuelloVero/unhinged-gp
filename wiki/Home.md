@@ -1,0 +1,31 @@
+# Wiki di Unhinged GP
+
+Mod per Mario Kart Wii: gare lunghe, eventi casuali in gara e oggetti nuovi. Il motore è [Pulsar](https://github.com/MelgMKW/Pulsar) di MelgMKW (licenza MIT).
+
+Questa wiki descrive il ramo `main` alla versione **0.1.1 (beta)**.
+
+## Pagine
+
+- [Oggetti: algoritmo e probabilità](Oggetti.md)
+- [Oggetti nuovi](Oggetti-nuovi.md)
+- [Eventi casuali](Eventi.md)
+- [Gare e online](Gare-e-online.md)
+- [Sviluppo](Sviluppo.md)
+- [Registro delle modifiche](Changelog.md)
+
+## Cosa funziona dove
+
+| Funzione | GP e VS offline | Online (BOZO WFC, solo PAL) |
+|---|---|---|
+| 20 giri | sì | sì |
+| Nuovo algoritmo degli oggetti | sì | no |
+| Oggetti nuovi | sì | no |
+| Nebbia | sì | sì |
+| Pioggia di comete (non nel pacchetto distribuito) | sì | sì |
+| Pioggia di oggetti | sì | no |
+
+Prove a tempo, fantasmi e battaglie restano come nel gioco originale.
+
+## Come aggiornare la wiki
+
+Per ogni modifica: aggiorna la pagina dell'argomento, aggiungi una riga in cima al [Registro](Changelog.md) e metti la wiki nello stesso commit del codice.

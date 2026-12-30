@@ -1,0 +1,29 @@
+# Registro delle modifiche
+
+Le più recenti in alto.
+
+## Dopo la 0.1.1, 30/12/2026
+
+- Build di prova online (`-OnlineTest`): eventi forzabili, registro delle posizioni, [pioggia di oggetti](Eventi.md) sul percorso.
+
+## 0.1.1 (beta), 30/12/2026
+
+- La build [PC (WiiCompiled)](Gare-e-online.md) ha anche gli oggetti nuovi ed è inclusa nel pacchetto.
+- La tabella degli oggetti nuovi non viene più riscritta mentre il gioco gira.
+
+## 0.1.0 (beta), 30/12/2026
+
+### Oggetti
+- Nuovo [algoritmo a fasce di distanza](Oggetti.md).
+- Due [oggetti nuovi](Oggetti-nuovi.md): sfera casuale e bolla scudo.
+
+### Eventi
+- Sistema di [eventi casuali](Eventi.md) con due intensità, pause e loghetto.
+- Nebbia, pioggia di oggetti e pioggia di comete (le comete non sono nel pacchetto distribuito).
+
+### Gare e online
+- Gare da [20 giri](Gare-e-online.md).
+- Online su BOZO WFC, con eventi uguali per tutti.
+
+### Sviluppo
+- Modalità sviluppo (`tools/dev.py`), build per PC, pacchetto di rilascio.
