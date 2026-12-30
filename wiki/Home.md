@@ -10,6 +10,7 @@ Questa wiki descrive il ramo `main` alla versione **0.1.1 (beta)**.
 - [Oggetti nuovi](Oggetti-nuovi.md)
 - [Eventi casuali](Eventi.md)
 - [Gare e online](Gare-e-online.md)
+- [Cose da aggiungere](Lista-idee.md)
 - [Sviluppo](Sviluppo.md)
 - [Registro delle modifiche](Changelog.md)
 
