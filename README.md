@@ -31,7 +31,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 | Menu di personalizzazione | da fare |
 | Derapata ibrida | chi sceglie l'automatica può anche derapare a mano tenendo il tasto di derapata, con i mini turbo; non nelle prove a tempo (da provare) |
 | Derapata delle moto | impostazione "Bike Drift": la propria moto può derapare inside o outside; anche online (da provare) |
-| Online | su BOZO WFC, solo versione europea (PAL): gara con 20 giri ed eventi uguali per tutti, provata in due fra Dolphin e anche con una build PC WiiCompiled (`build.ps1 -PC`). Online l'algoritmo degli oggetti vale per gli oggetti originali; la pioggia di oggetti è sperimentale (quello che resta a terra può differire fra console); oggetti nuovi e scelta inside/outside sono attivi nel codice e da provare. Server di prova locale: `build.ps1 -LocalServer` |
+| Online | su UGP Connection, il server del progetto, solo versione europea (PAL): gara con 20 giri ed eventi uguali per tutti, provata in due fra Dolphin e anche con una build PC WiiCompiled (`build.ps1 -PC`). Online l'algoritmo degli oggetti vale per gli oggetti originali; la pioggia di oggetti è sperimentale (quello che resta a terra può differire fra console); oggetti nuovi e scelta inside/outside sono attivi nel codice e da provare. Server di prova locale: `build.ps1 -LocalServer` |
 | 24 giocatori | da fare |
 
 ## Provare in Dolphin

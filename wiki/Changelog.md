@@ -2,6 +2,10 @@
 
 Le più recenti in alto.
 
+## 0.2 (beta), 31/12/2026
+
+- La mod ora gioca online sul server del progetto, **UGP Connection**, installato su una VM propria: non serve più una licenza nuova. Tutti vanno aggiornati: chi ha una versione precedente è su un altro server. La versione PC va compilata con Bozo Wizard 0.8.0 o successivo.
+
 ## 0.1.6 (beta), 30/12/2026
 
 - Online la gara non ha più limiti di durata e non si chiude quando resta un solo pilota: dal primo arrivo parte un conto alla rovescia di 5 minuti.
@@ -44,7 +48,7 @@ Le più recenti in alto.
 
 ### Gare e online
 - Gare da [20 giri](Gare-e-online.md).
-- Online su BOZO WFC, con eventi uguali per tutti.
+- Online, con eventi uguali per tutti.
 
 ### Sviluppo
 - Modalità sviluppo (`tools/dev.py`), build per PC, pacchetto di rilascio.

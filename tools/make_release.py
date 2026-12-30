@@ -1,6 +1,6 @@
 """Zips out/pack into out/release, ready to be attached to a GitHub release.
 
-Run build.ps1, tools/make_pack.py and build.ps1 -PC -Out out/pc first.
+Run build.ps1, tools/make_pack.py, build.ps1 -PC -Out out/pc and tools/make_pc_payload.py first.
 """
 import argparse, hashlib, zipfile
 from pathlib import Path
@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "out" / "pack"
 # The code Bozo Wizard builds the WiiCompiled version from.
 PC_CODE = ROOT / "out" / "pc" / "Code.pul"
+# Its online code, translated with the game: see tools/make_pc_payload.py.
+PC_PAYLOAD = ROOT / "out" / "pc" / "payload.RMCPD00.bin"
 
 
 def main():
@@ -19,6 +21,8 @@ def main():
     target = ROOT / "out" / "release" / f"UnhingedGP-{version}.zip"
     if not PC_CODE.is_file():
         raise SystemExit(f"{PC_CODE} is missing: run build.ps1 -PC -Out out/pc")
+    if not PC_PAYLOAD.is_file():
+        raise SystemExit(f"{PC_PAYLOAD} is missing: run tools/make_pc_payload.py")
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(PACK.rglob("*")):
@@ -31,6 +35,7 @@ def main():
             elif not any(path.iterdir()) or name == "UnhingedGP/Tracks":
                 archive.writestr(name + "/", "")  # folders the patch expects
         archive.write(PC_CODE, "UnhingedGP/Binaries-PC/Code.pul")
+        archive.write(PC_PAYLOAD, "UnhingedGP/Binaries-PC/payload.RMCPD00.bin")
         archive.write(ROOT / "docs" / "release" / "LEGGIMI.txt", "LEGGIMI.txt")
         archive.write(ROOT / "LICENSE", "LICENSE.txt")
         archive.write(ROOT / "PulsarEngine/Unhinged/Online/WIILINK-WFC-LICENSE", "WIILINK-WFC-LICENSE.txt")

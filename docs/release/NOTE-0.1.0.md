@@ -7,7 +7,7 @@ Prima versione di prova. Serve una tua copia di Mario Kart Wii: il gioco non è 
 - **Eventi casuali** in gara, indicati da un loghetto vicino al contagiri: nebbia e pioggia di oggetti
 - **Algoritmo degli oggetti** rivisto, a fasce di distanza
 - Due **oggetti nuovi**: sfera casuale e bolla scudo
-- **Online** su BOZO WFC: 20 giri ed evento nebbia, uguale per tutti
+- **Online**: 20 giri ed evento nebbia, uguale per tutti
 
 ## Limiti
 - Online solo con la versione europea (PAL); per ora senza pioggia di oggetti, oggetti nuovi e nuovo algoritmo

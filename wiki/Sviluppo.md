@@ -8,7 +8,7 @@ Serve CodeWarrior Special Edition for MPC55xx/MPC56xx v2.10 (non incluso, ha una
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Il risultato è `out/Code.pul`. Opzioni: `-LocalServer` (server di prova sul tuo PC), `-PC` (build da tradurre con WiiCompiled), `-OnlineTest` (modalità sviluppo e registro delle posizioni anche online: **da non pubblicare mai**).
+Il risultato è `out/Code.pul`, che gioca online su UGP Connection (`UgpServer.cpp`, generato insieme al pacchetto del server). Opzioni: `-LocalServer` (server di prova sul tuo PC), `-PC` (build da tradurre con WiiCompiled), `-OnlineTest` (modalità sviluppo e registro delle posizioni anche online: **da non pubblicare mai**).
 
 ## Strumenti (`tools/`)
 

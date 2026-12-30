@@ -19,7 +19,7 @@ $flags = '-I-', '-i', 'KamekInclude', '-i', 'GameSource', '-i', 'PulsarEngine',
     '-sdata', '0', '-sdata2', '0', '-maxerrors', '5', '-func_align', '4'
 
 if ($LocalServer) { $flags += '-d', 'UGP_LOCAL_SERVER' }
-if (-not $LocalServer) { $flags += '-d', 'UGP_BOZO_SERVER' } # online is on BOZO WFC
+else { $flags += '-d', 'UGP_OWN_SERVER' } # online is on UGP Connection, see Unhinged/Online/UgpServer.cpp
 if ($PC) { $flags += '-d', 'UGP_PC' }
 if ($OnlineTest) { $flags += '-d', 'UGP_ONLINE_TEST' }
 

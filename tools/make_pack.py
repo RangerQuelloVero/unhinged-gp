@@ -24,7 +24,7 @@ ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item
 def bmg():
     """Menu texts, encoded with the Wiimm tool shipped with Pulsar."""
     text = (RESOURCES / "BMG.txt").read_text(encoding="utf-8-sig")
-    text = text.replace("{CC}", "100").replace("{date}", NAME).replace("Wiimmfi", "BOZO WFC")
+    text = text.replace("{CC}", "100").replace("{date}", NAME).replace("Wiimmfi", "UGP Connection")
     with tempfile.TemporaryDirectory() as temp:
         (Path(temp) / "BMG.txt").write_text(text + "\n", encoding="utf-8")
         subprocess.run([str(RESOURCES / "wbmgt.exe"), "encode", "BMG.txt"], cwd=temp, check=True)

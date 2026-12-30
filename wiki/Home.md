@@ -16,7 +16,7 @@ Questa wiki descrive il ramo `main` alla versione **0.1.6 (beta)**.
 
 ## Cosa funziona dove
 
-| Funzione | GP e VS offline | Online (BOZO WFC, solo PAL) |
+| Funzione | GP e VS offline | Online (UGP Connection, solo PAL) |
 |---|---|---|
 | 20 giri | sì | sì |
 | Scelta inside/outside per le moto (nel codice, da provare) | da provare | da provare |
