@@ -32,7 +32,8 @@ static const int MAX_PLAYERS = 24;
 static u32 seed;
 static u32 uses[MAX_PLAYERS]; //orbs used by each player in this race
 
-static void ResetUses() { for(int i = 0; i < MAX_PLAYERS; ++i) uses[i] = 0; }
+//volatile: see BubbleShield.cpp
+static void ResetUses() { for(int i = 0; i < MAX_PLAYERS; ++i) static_cast<volatile u32&>(uses[i]) = 0; }
 static RaceLoadHook resetUses(ResetUses);
 
 static int PickEffect(u8 playerId) {

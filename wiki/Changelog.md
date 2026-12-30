@@ -2,6 +2,11 @@
 
 Le più recenti in alto.
 
+## 0.1.5 (beta), 30/12/2026
+
+- Corretto il crash a inizio gara nella versione WiiCompiled fatta da Bozo Wizard.
+- Nelle stanze fra amici le gare si chiamano Gran Premio: tutti contro tutti o a squadre.
+
 ## 0.1.4 (beta), 30/12/2026
 
 - Nuovo evento estremo [Ghiaccio](Eventi.md), da provare.

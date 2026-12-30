@@ -20,6 +20,8 @@
    fab	= Disconnect from Wiimmfi?
   200b	= Wiimmfi Records
   201c	= Wiimmfi Friends Record
+  100e	= Gran Premio:\ntutti contro tutti
+  100f	= Gran Premio\na squadre
   10e0	= The next race is {CC}cc class!
   10e5	= The next race is {CC}cc class!
   10e8	= The next race is {CC}cc class!

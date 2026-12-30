@@ -16,6 +16,8 @@ Nelle impostazioni di Pulsar (**Misc Settings**) la voce **Bike Drift** sceglie 
 
 ## Online
 
+In una stanza fra amici l'host sceglie **Gran Premio: tutti contro tutti** o **a squadre**: 4 gare con i punti che si sommano. Il numero di gare si cambia nelle impostazioni dell'host (**Races Per GP**).
+
 - Server: **BOZO WFC**, basato su [WiiLink WFC](https://wfc.wiilink.ca). Solo versione europea (PAL).
 - Serve una licenza mai usata su un altro server, altrimenti errore 22006.
 - Provato in due fra Dolphin, e fra Dolphin e la build PC WiiCompiled. L'algoritmo degli oggetti online è stato provato con cubi simulati dal codice di prova.

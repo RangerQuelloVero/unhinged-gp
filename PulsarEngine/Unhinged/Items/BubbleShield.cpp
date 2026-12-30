@@ -26,7 +26,8 @@ static u32 FramesLeft(u8 playerId) {
     return protectedUntil[playerId] > now ? protectedUntil[playerId] - now : 0;
 }
 
-static void Reset() { for(int i = 0; i < MAX_PLAYERS; ++i) protectedUntil[i] = 0; }
+//volatile: otherwise it becomes a jump into memset, which the WiiCompiled translator does not see as a function
+static void Reset() { for(int i = 0; i < MAX_PLAYERS; ++i) static_cast<volatile u32&>(protectedUntil[i]) = 0; }
 static RaceLoadHook reset(Reset);
 
 class BubbleShield : public NewItem {
