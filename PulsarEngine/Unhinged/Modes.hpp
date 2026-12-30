@@ -24,5 +24,12 @@ inline u32 GetRaceSeed() {
     return controller->GetReceivedPacketHolder<RKNet::RACEHEADER1Packet>(sub.hostAid)->packet->selectId;
 }
 
+//Scrambles a number: the same seed and time give the same result on every console
+inline u32 Hash(u32 value) {
+    value = (value ^ (value >> 16)) * 0x45d9f3b;
+    value = (value ^ (value >> 16)) * 0x45d9f3b;
+    return value ^ (value >> 16);
+}
+
 }//namespace Unhinged
 #endif

@@ -5,6 +5,7 @@
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Items/NewItem.hpp>
+#include <core/rvl/OS/OS.hpp>
 
 namespace Unhinged {
 namespace Dev {
@@ -24,6 +25,38 @@ static void ShiftLap(RaceinfoPlayer& player, int laps, int lapCount) {
     player.nextCheckpointLapCompletion += completion;
     player.nextCheckpointLapCompletionMax += completion;
 }
+
+#ifdef UGP_ONLINE_TEST
+#ifdef UGP_PC
+static const u32 LOG_SIZE = 1; //a WiiCompiled build has little memory left for the mod, its log is the printed one
+#else
+static const u32 LOG_SIZE = 2048;
+#endif
+static const u32 SNAPSHOT_EVERY = 600; //frames between two pictures of the items on the track
+struct LogEntry { u32 kind; u32 time; u32 id; float position[3]; };
+struct LogBuffer { char magic[16]; u32 seed; u32 count; LogEntry entries[LOG_SIZE]; };
+static LogBuffer logBuffer = { "UGP-TESTLOG-1" };
+
+void Log(LogKind kind, u32 time, u32 id, const Vec3& position) {
+    logBuffer.seed = GetRaceSeed();
+    LogEntry& entry = logBuffer.entries[logBuffer.count++ % LOG_SIZE];
+    entry.kind = kind;
+    entry.time = time;
+    entry.id = id;
+    entry.position[0] = position.x;
+    entry.position[1] = position.y;
+    entry.position[2] = position.z;
+    OS::Report("UGPLOG %u %u %u %u %d %d %d\n", logBuffer.seed, kind, time, id,
+        static_cast<int>(position.x), static_cast<int>(position.y), static_cast<int>(position.z));
+}
+
+static void Snapshot(u32 frame) {
+    for(int objId = 0; objId < 0xF; ++objId) {
+        const Item::ObjHolder& holder = Item::Manager::sInstance->itemObjHolders[objId];
+        for(u32 i = 0; i < holder.bodyCount && i < holder.capacity; ++i) Log(LOG_ITEM, frame, objId, holder.itemObj[i]->position);
+    }
+}
+#endif
 
 static void Run(u8 playerId) {
     const Raceinfo* raceinfo = Raceinfo::sInstance;
@@ -56,7 +89,7 @@ static void Update() {
     const Raceinfo* raceinfo = Raceinfo::sInstance;
     const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
     const GameMode mode = scenario.settings.gamemode;
-    const bool playing = raceinfo->stage == RACESTAGE_RACE && (mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE);
+    const bool playing = raceinfo->stage == RACESTAGE_RACE && IsAllowed(mode);
     if(!playing) { //orders given outside a race are dropped
         state.doneNumber = state.commandNumber;
         state.lap = -1; //not in a race
@@ -68,6 +101,10 @@ static void Update() {
         Run(playerId);
         state.doneNumber = state.commandNumber;
     }
+
+#ifdef UGP_ONLINE_TEST
+    if(raceinfo->raceFrames % SNAPSHOT_EVERY == 0) Snapshot(raceinfo->raceFrames);
+#endif
 
     const RaceinfoPlayer& player = *raceinfo->players[playerId];
     const RaceinfoPlayer& first = *raceinfo->players[raceinfo->playerIdInEachPosition[0]];

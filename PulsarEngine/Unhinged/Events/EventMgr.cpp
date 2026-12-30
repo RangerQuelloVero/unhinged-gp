@@ -137,8 +137,7 @@ void Mgr::OnRaceFrame() {
 
     //The development window can replace the plan with one event, or with none
     const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
-    const bool offline = mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE;
-    const s32 forced = racing && offline ? Dev::state.forcedEvent : Dev::PLANNED_EVENTS;
+    const s32 forced = racing && Dev::IsAllowed(mode) ? Dev::state.forcedEvent : Dev::PLANNED_EVENTS;
 
     int index = 0;
     for(Event* event = Event::first; event != nullptr; event = event->next, ++index) {

@@ -4,7 +4,8 @@ param(
     [string]$Source = $PSScriptRoot,
     [string]$Out = (Join-Path $PSScriptRoot 'out'),
     [switch]$LocalServer, # test build for a WFC server run on this computer
-    [switch]$PC # build to translate with WiiCompiled
+    [switch]$PC, # build to translate with WiiCompiled
+    [switch]$OnlineTest # development window and position log in online races too, never to be released
 )
 $cc = $env:CWCC
 if (-not $cc) { $cc = "${env:ProgramFiles(x86)}\Freescale\CW for MPC55xx and MPC56xx 2.10\PowerPC_EABI_Tools\Command_Line_Tools\mwcceppc.exe" }
@@ -20,6 +21,7 @@ $flags = '-I-', '-i', 'KamekInclude', '-i', 'GameSource', '-i', 'PulsarEngine',
 if ($LocalServer) { $flags += '-d', 'UGP_LOCAL_SERVER' }
 if (-not $LocalServer) { $flags += '-d', 'UGP_BOZO_SERVER' } # online is on BOZO WFC
 if ($PC) { $flags += '-d', 'UGP_PC' }
+if ($OnlineTest) { $flags += '-d', 'UGP_ONLINE_TEST' }
 
 $files = @(Get-Item 'KamekInclude\kamek.cpp') + @(Get-ChildItem 'PulsarEngine' -Recurse -Filter *.cpp)
 $objects = @()

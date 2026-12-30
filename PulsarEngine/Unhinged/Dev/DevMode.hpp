@@ -1,9 +1,11 @@
 #ifndef _UNHINGED_DEVMODE_
 #define _UNHINGED_DEVMODE_
 #include <kamek.hpp>
+#include <Unhinged/Modes.hpp>
 
 //Testing helpers, driven by the window of tools/dev.py: it finds State in Dolphin's memory and writes in it.
-//Without the window nothing changes. Offline GP and VS only. The layout is mirrored in tools/dev.py
+//Without the window nothing changes. Offline GP and VS only, unless the code is built for online tests
+//(build.ps1 -OnlineTest, never to be released). The layout is mirrored in tools/dev.py
 
 namespace Unhinged {
 namespace Dev {
@@ -44,6 +46,24 @@ struct State {
 };
 
 extern State state;
+
+//Whether the window can give orders in a race of this kind
+inline bool IsAllowed(GameMode mode) {
+#ifdef UGP_ONLINE_TEST
+    if(IsOnlineRace(mode)) return true;
+#endif
+    return mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE;
+}
+
+#ifdef UGP_ONLINE_TEST
+//Where things happened, to compare the consoles of an online race: "python tools/dev.py compare"
+enum LogKind {
+    LOG_COMET, //time: number of the launch, id: which comet
+    LOG_DROP, //time: number of the drop, id: item
+    LOG_ITEM //time: race frame, id: object id of an item lying on the track
+};
+void Log(LogKind kind, u32 time, u32 id, const Vec3& position);
+#endif
 
 }//namespace Dev
 }//namespace Unhinged

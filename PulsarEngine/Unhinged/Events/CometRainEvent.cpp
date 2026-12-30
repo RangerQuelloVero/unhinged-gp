@@ -5,6 +5,7 @@
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Events/CometRainEvent.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Dev/DevMode.hpp>
 
 //Comet rain: the sky turns red and comets crash on the road, leaving fire for a few seconds.
 //The comets are Grumble Volcano's fireballs, added to every track by tools/add_comets.py, which also lists
@@ -58,12 +59,6 @@ protected:
 static CometRainEvent cometRain;
 
 float GetRedSkyStrength() { return cometRain.GetStrength(); }
-
-static u32 Hash(u32 value) {
-    value = (value ^ (value >> 16)) * 0x45d9f3b;
-    value = (value ^ (value >> 16)) * 0x45d9f3b;
-    return value ^ (value >> 16);
-}
 
 static float Fraction(u32 value) { return static_cast<float>(value >> 16) / 65536.0f; } //0 to 1
 
@@ -174,6 +169,9 @@ static void UpdateSpawner(Spawner* spawner) {
     Move& move = moves[index * BALLS + spawner->nextBall];
     float place[3];
     PickPlace(launch, place);
+#ifdef UGP_ONLINE_TEST
+    Dev::Log(Dev::LOG_COMET, launch, index, Vec3(place[0], place[1], place[2]));
+#endif
     for(int i = 0; i < 3; ++i) move.offset[i] = place[i] - cometFile->homes[index][i];
     move.applied = false;
     move.ball = ball;

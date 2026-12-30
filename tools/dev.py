@@ -10,6 +10,10 @@ orders in it: force an event, move one lap, try the item roulette from any dista
     python tools/dev.py lap 1 | -1       move the player one lap forward or back
     python tools/dev.py last             bring everyone to the last lap
     python tools/dev.py item 7           give the player an item
+
+Online tests, with the code built by "build.ps1 -OnlineTest" in every game of the room:
+    python tools/dev.py all event 2      the same order to every running game, Dolphin or WiiCompiled
+    python tools/dev.py compare a.log b  compares the UGPLOG lines two games printed, b can be "dolphin"
 """
 import ctypes, struct, subprocess, sys, time
 from ctypes import wintypes
@@ -50,10 +54,48 @@ kernel32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.
 kernel32.WriteProcessMemory.argtypes = kernel32.ReadProcessMemory.argtypes
 
 
-def dolphins():
-    out = subprocess.run(["tasklist", "/fi", "imagename eq Dolphin.exe", "/fo", "csv", "/nh"],
-                         capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout
-    return [int(line.split('","')[1]) for line in out.splitlines() if line.startswith('"Dolphin.exe"')]
+PC_GAMES = ("HNS-Plus.exe", "UnhingedGP.exe")  # WiiCompiled builds
+
+
+def processes(*names):
+    out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+                         creationflags=subprocess.CREATE_NO_WINDOW).stdout
+    rows = [line.split('","') for line in out.splitlines()]
+    return [int(row[1]) for row in rows if len(row) > 1 and row[0].lstrip('"') in names]
+
+
+def blocks(pid):
+    """Every copy of the block in one process."""
+    handle = kernel32.OpenProcess(0x0400 | 0x0008 | 0x0010 | 0x0020, False, pid)
+    if not handle:
+        return []
+    found, address, region = [], 0, Region()
+    while kernel32.VirtualQueryEx(handle, address, ctypes.byref(region), ctypes.sizeof(region)):
+        base = region.base or 0
+        # the emulated memory is made of large blocks
+        if region.state == 0x1000 and not region.protect & 0x101 and 0x1000000 <= region.size <= 0x20000000:
+            data = Game(handle, base).read(base, region.size)
+            at = data.find(MAGIC) if data else -1
+            while at >= 0:
+                found.append(Game(handle, base + at))
+                at = data.find(MAGIC, at + 16)
+        address = base + region.size
+        if address >= 0x7FFFFFFF0000:
+            break
+    return found
+
+
+def live(found):
+    """The copy whose frame counter is moving, or else any."""
+    if not found:
+        return None
+    before = [game.state() for game in found]
+    time.sleep(0.2)
+    for game, old in zip(found, before):
+        new = game.state()
+        if old and new and new["beat"] != old["beat"]:
+            return game
+    return found[0]
 
 
 class Game:
@@ -95,34 +137,75 @@ class Game:
 
 
 def find():
-    """The game whose frame counter is moving, or else any copy of the block."""
-    found = []
-    for pid in dolphins():
-        handle = kernel32.OpenProcess(0x0400 | 0x0008 | 0x0010 | 0x0020, False, pid)
-        if not handle:
-            continue
-        address, region = 0, Region()
-        while kernel32.VirtualQueryEx(handle, address, ctypes.byref(region), ctypes.sizeof(region)):
-            base = region.base or 0
-            # the emulated memory is made of large mapped blocks
-            if region.state == 0x1000 and region.type == 0x40000 and region.size >= 0x1000000:
-                data = Game(handle, base).read(base, region.size)
-                at = data.find(MAGIC) if data else -1
-                while at >= 0:
-                    found.append(Game(handle, base + at))
-                    at = data.find(MAGIC, at + 16)
-            address = base + region.size
-        if found:
-            break
-    if not found:
-        return None
-    before = [game.state() for game in found]
-    time.sleep(0.2)
-    for game, old in zip(found, before):
-        new = game.state()
-        if old and new and new["beat"] != old["beat"]:
+    """The first running game."""
+    for pid in processes("Dolphin.exe", *PC_GAMES):
+        game = live(blocks(pid))
+        if game:
             return game
-    return found[0]
+    return None
+
+
+def find_all():
+    games = {pid: live(blocks(pid)) for pid in processes("Dolphin.exe", *PC_GAMES)}
+    return {pid: game for pid, game in games.items() if game and game.state()}
+
+
+def read_log(source):
+    """{(seed, kind, time, id, occurrence): position} from a file of game output, or from a running Dolphin."""
+    rows = []
+    if source == "dolphin":
+        for pid in processes("Dolphin.exe"):
+            for block in blocks(pid)[:1]:
+                address, region = 0, Region()
+                while kernel32.VirtualQueryEx(block.handle, address, ctypes.byref(region), ctypes.sizeof(region)):
+                    base = region.base or 0
+                    if region.state == 0x1000 and not region.protect & 0x101 and 0x1000000 <= region.size <= 0x20000000:
+                        data = Game(block.handle, base).read(base, region.size) or b""
+                        at = data.find(b"UGP-TESTLOG-1\0\0\0")
+                        if at >= 0 and not rows:
+                            seed, count = struct.unpack_from(">II", data, at + 16)
+                            for i in range(max(0, count - 2048), count):
+                                kind, moment, ident, x, y, z = struct.unpack_from(">III3f", data, at + 24 + 24 * (i % 2048))
+                                rows.append((seed, kind, moment, ident, int(x), int(y), int(z)))
+                    address = base + region.size
+                    if address >= 0x7FFFFFFF0000:
+                        break
+    else:
+        for line in Path(source).read_text(errors="replace").splitlines():
+            part = line.split("UGPLOG ")[-1].split() if "UGPLOG " in line else []
+            if len(part) == 7:
+                rows.append(tuple(int(value) for value in part))
+    found, seen = {}, {}
+    for seed, kind, moment, ident, x, y, z in rows:
+        key = (seed, kind, moment, ident)
+        seen[key] = seen.get(key, 0) + 1
+        found[key + (seen[key],)] = (x, y, z)
+    return found
+
+
+def compare(first, second):
+    a, b = read_log(first), read_log(second)
+    for kind, name in enumerate(("comets", "item drops", "items lying on the track")):
+        keys_a = {k for k in a if k[1] == kind}
+        keys_b = {k for k in b if k[1] == kind}
+        both = keys_a & keys_b
+        if kind == 2:  # the two games list them in different orders: pair each with the nearest of its kind
+            gaps = []
+            for group in {k[:4] for k in both}:
+                left = [a[k] for k in keys_a if k[:4] == group]
+                right = [b[k] for k in keys_b if k[:4] == group]
+                pairs = sorted((max(abs(x - y) for x, y in zip(p, q)), i, j)
+                               for i, p in enumerate(left) for j, q in enumerate(right))
+                used_left, used_right = set(), set()
+                for gap, i, j in pairs:
+                    if i not in used_left and j not in used_right:
+                        used_left.add(i)
+                        used_right.add(j)
+                        gaps.append(gap)
+        else:
+            gaps = [max(abs(x - y) for x, y in zip(a[k], b[k])) for k in both]
+        print(f"{name}: {len(keys_a)} and {len(keys_b)}, {len(gaps)} paired, {sum(g == 0 for g in gaps)} identical, "
+              f"{sum(g <= 100 for g in gaps)} within 100 units, largest difference {max(gaps, default=0)}")
 
 
 def launch():
@@ -224,10 +307,23 @@ def window():
 def main():
     if len(sys.argv) == 1:
         return window()
-    name, args = sys.argv[1], [int(a) for a in sys.argv[2:]]
-    game = find()
-    if not game:
+    if sys.argv[1] == "compare":
+        return compare(*sys.argv[2:4])
+    everyone = sys.argv[1] == "all"
+    words = sys.argv[2:] if everyone else sys.argv[1:]
+    name, args = words[0], [int(a) for a in words[1:]]
+    games = find_all() if everyone else {0: find()}
+    games = {pid: game for pid, game in games.items() if game}
+    if not games:
         raise SystemExit("The game is not running")
+    for pid, game in games.items():
+        order_game(game, name, args)
+        if everyone:
+            print("game", pid)
+            order_game(game, "status", [])
+
+
+def order_game(game, name, args):
     if name == "event":
         game.force_event(args[0])
     elif name == "gap":
