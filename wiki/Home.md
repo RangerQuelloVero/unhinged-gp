@@ -2,7 +2,7 @@
 
 Mod per Mario Kart Wii: gare lunghe, eventi casuali in gara e oggetti nuovi. Il motore è [Pulsar](https://github.com/MelgMKW/Pulsar) di MelgMKW (licenza MIT).
 
-Questa wiki descrive il ramo `main` alla versione **0.1.3 (beta)**.
+Questa wiki descrive il ramo `main` alla versione **0.1.4 (beta)**.
 
 ## Pagine
 
@@ -19,9 +19,12 @@ Questa wiki descrive il ramo `main` alla versione **0.1.3 (beta)**.
 | Funzione | GP e VS offline | Online (BOZO WFC, solo PAL) |
 |---|---|---|
 | 20 giri | sì | sì |
+| Scelta inside/outside per le moto (nel codice, da provare) | da provare | da provare |
+| Derapata ibrida (nel codice, da provare) | da provare | da provare |
 | Nuovo algoritmo degli oggetti | sì | sì, con gli oggetti originali |
-| Oggetti nuovi | sì | no |
+| Oggetti nuovi (online: nel codice, da provare) | sì | da provare |
 | Nebbia | sì | sì |
+| Ghiaccio (nel codice, da provare) | da provare | da provare |
 | Pioggia di comete (non nel pacchetto distribuito) | sì | sì |
 | Pioggia di oggetti | sì | sperimentale |
 

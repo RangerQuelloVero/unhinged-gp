@@ -4,12 +4,22 @@
 
 Grand Prix, VS e gare online durano 20 giri ([`LapCount.cpp`](../PulsarEngine/Unhinged/Race/LapCount.cpp)). Prove a tempo e fantasmi tengono i giri della pista.
 
+## Derapata ibrida
+
+Nel selettore di derapata l'automatica si chiama ora **Ibrida**. Scegliendola si ottiene la derapata ibrida: il kart deriva da solo come prima, ma tenendo premuto il tasto di derapata si deriva a mano, con i mini turbo. Non vale nelle prove a tempo. Codice: [`HybridDrift.cpp`](../PulsarEngine/Unhinged/Race/HybridDrift.cpp).
+
+Idea già diffusa in altre mod (l'originale è il codice di Ismy e CLF78); questa è un'implementazione scritta da zero. Provata una volta offline: dopo la prima derapata il kart restava spostato di lato; il difetto è stato corretto. Poi è stato corretto anche un colpo di frusta entrando in derapata manuale (da riprovare). La telecamera ora segue anche la derapata a mano come in automatica, senza restare di traverso (il ritorno dietro al kart è ammorbidito, da riprovare).
+
+## Derapata delle moto
+
+Nelle impostazioni di Pulsar (**Misc Settings**) la voce **Bike Drift** sceglie come derapa la propria moto: *Default* (quella del gioco), *Inside* o *Outside*. Vale in Grand Prix, VS e online (la scelta viaggia insieme al voto della pista; online da provare). Una CPU con la stessa moto e lo stesso personaggio cambia anche lei. Codice: [`BikeDrift.cpp`](../PulsarEngine/Unhinged/Race/BikeDrift.cpp). Non ancora provata in gioco.
+
 ## Online
 
 - Server: **BOZO WFC**, basato su [WiiLink WFC](https://wfc.wiilink.ca). Solo versione europea (PAL).
 - Serve una licenza mai usata su un altro server, altrimenti errore 22006.
 - Provato in due fra Dolphin, e fra Dolphin e la build PC WiiCompiled. L'algoritmo degli oggetti online è stato provato con cubi simulati dal codice di prova.
-- Disponibili: 20 giri, eventi estremi uguali per tutti, [algoritmo degli oggetti](Oggetti.md), [pioggia di oggetti](Eventi.md) (sperimentale). Non disponibili: oggetti nuovi.
+- Disponibili: 20 giri, eventi estremi uguali per tutti, [algoritmo degli oggetti](Oggetti.md), [pioggia di oggetti](Eventi.md) (sperimentale). Attivati nel codice nella 0.1.4 e da provare: oggetti nuovi, scelta inside/outside, ghiaccio, derapata ibrida.
 
 ## PC (WiiCompiled)
 

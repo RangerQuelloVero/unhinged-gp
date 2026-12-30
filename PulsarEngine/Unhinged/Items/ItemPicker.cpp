@@ -58,13 +58,13 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
 
     //Online each console picks for its own player and the game tells the others which item it is. The new items
     //are left out there: what they do is not sent to the other consoles
-    const int newItems = IsOnlineRace(settings.gamemode) ? 0 : NewItem::Count();
+    const bool online = IsOnlineRace(settings.gamemode);
+    const int newItems = NewItem::Count();
 
     u32 shares[CAT_COUNT];
     for(int i = 0; i < CAT_COUNT; ++i) shares[i] = 0;
     for(int i = 0; i < ITEM_TOTAL; ++i) shares[ItemTable[i].category] += ItemTable[i].share;
     for(int i = 0; i < newItems; ++i) shares[NewItem::Get(i).category] += NewItem::Get(i).share;
-    if(newItems > 0) NewItem::Prepare();
 
     //The original items first, then the new ones
     u32 weights[ITEM_TOTAL + NewItem::MAX_ITEMS];
@@ -79,7 +79,7 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
 
         weights[i] = 0;
         if(share == 0) continue;
-        if(isFirst && (added == nullptr ? ItemTable[i].notFirst : added->notFirst)) continue;
+        if(isFirst && (added == nullptr ? ItemTable[i].notFirst : added->notFirst || (online && added->notFirstOnline))) continue;
         if(noTriples && i >= TRIPLE_GREEN_SHELL && i < ITEM_TOTAL) continue;
         if(added == nullptr && ItemTable[i].cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[ItemTable[i].cooldown] != 0) continue;
         if(!Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(ids[i]))) continue;

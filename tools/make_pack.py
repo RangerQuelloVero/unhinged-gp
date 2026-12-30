@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
-BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "event_comet.tpl": "ev_comet.tpl"}
+BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "event_comet.tpl": "ev_comet.tpl",
+          "event_ice.tpl": "ev_ice.tpl"}
 ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
 
 
@@ -108,7 +109,7 @@ def add_picture(layout, source, name, texture):
 
 
 def add_event_layout(files):
-    """Copies a small layout of Pulsar's with two pictures, adds a third one and gives them the badges of the events."""
+    """Copies a small layout of Pulsar's with two pictures, adds two more and gives them the badges of the events."""
     layout = files / "game_image" / "blyt" / "ko_winner.brlyt"
     control = files / "game_image" / "ctrl" / "ko_winner.brctr"
 
@@ -119,8 +120,9 @@ def add_event_layout(files):
     data = rename(layout.read_bytes(), b"tt_baby_luigi_64x64.tpl", b"ev_fog.tpl")
     data = rename(data, b"ko_crown.tpl", b"ev_rain_.tpl")
     data = bytearray(add_picture(rename(data, b"ko_winner", b"ugp_event"), b"crown", b"comet", b"ev_comet.tpl"))
-    # both pictures the same size and in the same place: only one is shown at a time
-    for name in (b"chara", b"crown", b"comet"):
+    data = bytearray(add_picture(bytes(data), b"comet", b"ice", b"ev_ice.tpl"))
+    # all pictures the same size and in the same place: only one is shown at a time
+    for name in (b"chara", b"crown", b"comet", b"ice"):
         pane = data.index(b"pic1", data.index(b"ugp_event_null"))
         while data[pane + 12:pane + 28].rstrip(b"\0") != name:
             pane = data.index(b"pic1", pane + 4)

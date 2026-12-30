@@ -1639,6 +1639,7 @@ DecidePrivateTeams__Q25RKNet13SELECTHandlerFRUi = 0x80662588
 ##EFFECTS
 #EffectsMgr
 __ct__Q23EGG14EffectResourceFPvPv = 0x80225c98
+sInstance__Q27Effects3Mgr = 0x809c21d0
 Reset__Q27Effects3MgrFv = 0x8067b8f0
 Update__10EffectsMgrFv = 0x8067cb88
 

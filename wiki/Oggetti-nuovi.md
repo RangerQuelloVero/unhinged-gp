@@ -1,6 +1,6 @@
 # Oggetti nuovi
 
-Hanno un numero proprio (da 21 in poi), si usano con una sola pressione e li ricevono anche le CPU. Solo GP e VS offline. Quanto spesso escono: vedi [Oggetti](Oggetti.md).
+Hanno un numero proprio (da 21 in poi), si usano con una sola pressione e li ricevono anche le CPU. GP, VS e, dalla 0.1.4, online (da provare). Online la sfera casuale non capita a chi è 1° e il suo effetto è uguale su tutte le console. Quanto spesso escono: vedi [Oggetti](Oggetti.md).
 
 Per ora mentre la roulette gira non compaiono: si vede la loro icona quando arrivano.
 

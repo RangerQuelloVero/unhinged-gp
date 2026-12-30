@@ -7,9 +7,10 @@
 #include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 #include <UI/UI.hpp>
 #include <Unhinged/Items/NewItem.hpp>
+#include <Unhinged/Modes.hpp>
 
 //Bubble Shield: for a few seconds no hit does anything, blue shell included.
-//Offline only, like every new item: the protection is not sent to other consoles
+//Online every console learns of the use and protects that player; hits are decided by the console which drives it
 
 namespace Unhinged {
 namespace Items {
@@ -64,7 +65,7 @@ public:
     static u32 Count() {
         const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
         const GameMode mode = scenario.settings.gamemode;
-        return (mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE) && scenario.localPlayerCount == 1 ? 1 : 0;
+        return IsUnhingedRace(mode) && scenario.localPlayerCount == 1 ? 1 : 0;
     }
     static void Create(Page& page, u32 index, u32) {
         CtrlRaceShield* label = new(CtrlRaceShield);

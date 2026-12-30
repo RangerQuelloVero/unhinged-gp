@@ -7,6 +7,7 @@
 #include <Race/200ccParams.hpp>
 #include <PulsarSystem.hpp>
 #include <Unhinged/Race/LapCount.hpp>
+#include <Unhinged/Race/BikeDrift.hpp>
 
 namespace Pulsar {
 namespace Race {
@@ -29,13 +30,14 @@ kmCall(0x80723d70, DisplayCorrectLap);
 
 
 //kmWrite32(0x808b5cd8, 0x3F800000); //change 100cc speed ratio to 1.0    
-Kart::Stats* ApplySpeedModifier(KartId kartId, CharacterId characterId) {
+Kart::Stats* ApplySpeedModifier(KartId kartId, CharacterId characterId, u32 playerId) {
     union SpeedModConv {
         float speedMod;
         u32 kmpValue;
     };
 
     Kart::Stats* stats = Kart::ComputeStats(kartId, characterId);
+    Unhinged::Race::ApplyBikeDrift(*stats, playerId);
     SpeedModConv speedModConv;
     speedModConv.kmpValue = (KMP::Manager::sInstance->stgiSection->holdersArray[0]->raw->speedMod << 16);
     if(speedModConv.speedMod == 0.0f) speedModConv.speedMod = 1.0f;
@@ -66,7 +68,15 @@ Kart::Stats* ApplySpeedModifier(KartId kartId, CharacterId characterId) {
 
     return stats;
 }
-kmCall(0x8058f670, ApplySpeedModifier);
+//The caller keeps the id of the player in r28
+static asmFunc ApplySpeedModifierOfPlayer() {
+    ASM(
+        nofralloc;
+        mr r5, r28;
+        b ApplySpeedModifier;
+    )
+}
+kmCall(0x8058f670, ApplySpeedModifierOfPlayer);
 
 kmWrite32(0x805336B8, 0x60000000);
 kmWrite32(0x80534350, 0x60000000);

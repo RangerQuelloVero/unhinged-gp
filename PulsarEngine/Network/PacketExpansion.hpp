@@ -82,6 +82,8 @@ struct PulSELECT : public RKNet::SELECTPacket {
     u8 koPerRace;
     u8 racesPerKO;
     bool alwaysFinal;
+
+    u8 bikeDrift; //Unhinged: the Bike Drift setting of this console
 };
 
 struct PulRACEDATA : public RKNet::RACEDATAPacket {};

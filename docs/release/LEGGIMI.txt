@@ -1,4 +1,4 @@
-Unhinged GP 0.1.3 (beta)
+Unhinged GP 0.1.4 (beta)
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
@@ -17,16 +17,20 @@ Installazione su Dolphin
 
 Offline (Grand Prix e Corsa VS)
   - 20 giri
-  - Eventi casuali: nebbia e pioggia di oggetti, con un loghetto vicino al contagiri
+  - Eventi casuali: nebbia, ghiaccio e pioggia di oggetti, con un loghetto vicino al contagiri
+  - Derapata ibrida: con la derapata automatica puoi anche derapare a mano
+  - Moto: derapata inside o outside a scelta (Misc Settings, "Bike Drift")
   - Algoritmo degli oggetti a fasce di distanza
   - Due oggetti nuovi: sfera casuale e bolla scudo
 
 Online (server BOZO WFC, solo versione europea PAL)
-  - 20 giri, eventi nebbia e pioggia di oggetti
-  - Algoritmo degli oggetti a fasce di distanza, con gli oggetti originali
+  - 20 giri, eventi nebbia, ghiaccio e pioggia di oggetti
+  - Algoritmo degli oggetti a fasce di distanza
+  - Sfera casuale e bolla scudo, derapata ibrida e scelta inside/outside:
+    nuovi online e ancora da provare
   - La pioggia di oggetti online e' sperimentale: dopo un po' gli oggetti a terra
     possono non essere gli stessi per tutti
-  - Per ora senza oggetti nuovi
+  - Nella stessa stanza usate tutti la stessa versione
   - Serve una licenza mai usata su un altro server (altrimenti errore 22006):
     creane una nuova.
 

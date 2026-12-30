@@ -47,6 +47,7 @@ enum MenuSettings {
     SETTINGMENU_RADIO_FASTMENUS = 0,
     SETTINGMENU_RADIO_LAYOUT = 1,
     SETTINGMENU_RADIO_MUSIC = 2,
+    SETTINGMENU_RADIO_BIKEDRIFT = 3, //Unhinged: Unhinged/Race/BikeDrift.hpp
     SETTINGMENU_SCROLL_BOOT = 0 + 6
 };
 

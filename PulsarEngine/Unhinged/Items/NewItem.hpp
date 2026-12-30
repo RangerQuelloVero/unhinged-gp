@@ -20,7 +20,8 @@ To add one, make a file in this folder with:
     static Bubble bubble;
 
 OnUse must remove the item, unless it calls the use function of an original item that already does.
-Offline GP and VS only until they can be synchronised.
+Online every console runs OnUse when it learns that someone used the item, not at the same frame:
+what it does must not depend on the time or on the positions.
 */
 namespace Unhinged {
 namespace Items {
@@ -42,6 +43,7 @@ public:
     Category category;
     u8 share; //how common it is compared to the other items with the same label
     bool notFirst; //1st place cannot get it
+    bool notFirstOnline; //same, only online
     u8 id;
 
 private:

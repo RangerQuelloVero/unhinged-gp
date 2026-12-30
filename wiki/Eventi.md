@@ -16,6 +16,12 @@ Codice in [`PulsarEngine/Unhinged/Events/`](../PulsarEngine/Unhinged/Events/). U
 
 Visibilità molto ridotta. L'HUD sparisce: restano la mappa (con solo i giocatori sullo schermo) e il loghetto dell'evento.
 
+## Ghiaccio (estremo)
+
+La strada si ghiaccia: quando sterzi il kart continua a scivolare nella direzione di prima. Vale per giocatori e CPU. Il ghiaccio non si vede: compare solo il loghetto col fiocco di neve. Codice: [`IceEvent.cpp`](../PulsarEngine/Unhinged/Events/IceEvent.cpp) (`ICE_GRIP` regola quanto si scivola, `ICE_DRIFT_GRIP` in derapata, dove c'è più aderenza).
+
+Provato una volta offline: in derapata si andava troppo di traverso, l'aderenza è stata alzata e va riprovata. Non ancora in una versione pubblicata.
+
 ## Pioggia di comete (estremo)
 
 Il cielo diventa rosso, una cometa parte ogni terzo di secondo, si schianta sulla strada in punti casuali e lascia il fuoco. Usa le palle di fuoco di Grumble Volcano.

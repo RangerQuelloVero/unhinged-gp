@@ -10,7 +10,7 @@ NewItem* NewItem::items[NewItem::MAX_ITEMS];
 int NewItem::count = 0;
 
 NewItem::NewItem(const char* iconPane, Category category, u8 share, bool notFirst) :
-    iconPane(iconPane), category(category), share(share), notFirst(notFirst), id(0) {
+    iconPane(iconPane), category(category), share(share), notFirst(notFirst), notFirstOnline(false), id(0) {
     if(count < MAX_ITEMS) {
         id = static_cast<u8>(FIRST_ID + count);
         items[count++] = this;
@@ -34,6 +34,9 @@ void NewItem::Use(Item::Player& player) {
     const NewItem* item = FromId(player.inventory.currentItemId);
     if(item != nullptr) item->OnUse(player);
 }
+
+//Every frame, not only when a box is opened: online another player may use a new item first
+static RaceFrameHook prepareNewItems(NewItem::Prepare);
 
 //The game looks the icon up in a list without checking the id. Pulsar already takes over the other calls,
 //see Race/MiscRace.cpp

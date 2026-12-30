@@ -4,7 +4,7 @@ Codice: [`ItemTable.cpp`](../PulsarEngine/Unhinged/Items/ItemTable.cpp) (dati) e
 
 Vale in Grand Prix, VS e gare online, con le scatole oggetto normali. In battaglia e con le scatole speciali decide il gioco originale.
 
-Online ([dalla 0.1.2](Changelog.md)) ogni console sceglie per il proprio giocatore e gli [oggetti nuovi](Oggetti-nuovi.md) sono esclusi.
+Online ([dalla 0.1.2](Changelog.md)) ogni console sceglie per il proprio giocatore. Online gli [oggetti nuovi](Oggetti-nuovi.md) sono attivi dalla 0.1.4, da provare.
 
 ## Come funziona
 

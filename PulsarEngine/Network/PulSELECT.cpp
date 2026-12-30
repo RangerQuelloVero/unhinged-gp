@@ -8,6 +8,7 @@
 #include <Network/PulSELECT.hpp>
 #include <Settings/Settings.hpp>
 #include <SlotExpansion/CupsConfig.hpp>
+#include <Settings/SettingsParam.hpp>
 
 
 namespace Pulsar {
@@ -22,7 +23,9 @@ void BeforeSELECTSend(RKNet::PacketHolder<PulSELECT>* packetHolder, PulSELECT* s
         src->playersData[0].courseVote = vanillaVote;
         src->playersData[1].courseVote = vanillaVote;
     }
-    else len = sizeof(PulSELECT);
+    //Unhinged needs its own fields even without custom tracks: everyone in the room has the mod
+    src->bikeDrift = Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_MENU, SETTINGMENU_RADIO_BIKEDRIFT);
+    len = sizeof(PulSELECT);
     packetHolder->Copy(src, len);
 }
 kmCall(0x80661040, BeforeSELECTSend);

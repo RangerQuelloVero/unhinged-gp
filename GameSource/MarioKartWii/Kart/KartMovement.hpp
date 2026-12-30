@@ -269,7 +269,9 @@ public:
     float jumpPadMaxSpeed;
     JumpPadProperties jumpPadProperties;
     s16 rampBoost;
-    u8 unknown_0x1c6[0x228 - 0x1c6];
+    u8 unknown_0x1c6[0x1c8 - 0x1c6];
+    float autoDriftAngle; //0x1c8, degrees, changed only while the drift is automatic
+    u8 unknown_0x1cc[0x228 - 0x1cc];
     float hopVelY; //0x228
     float hopPosY; //0x22c
     float hopGravity;

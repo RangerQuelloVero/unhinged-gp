@@ -2,6 +2,13 @@
 
 Le più recenti in alto.
 
+## 0.1.4 (beta), 30/12/2026
+
+- Nuovo evento estremo [Ghiaccio](Eventi.md), da provare.
+- [Derapata ibrida](Gare-e-online.md) al posto dell'automatica, da provare.
+- Impostazione [Bike Drift](Gare-e-online.md): moto inside o outside, da provare.
+- Online: attivati anche oggetti nuovi e scelta inside/outside, da provare.
+
 ## 0.1.3 (beta), 30/12/2026
 
 - La [pioggia di oggetti](Eventi.md) c'è anche online (sperimentale).
