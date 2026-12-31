@@ -6,7 +6,7 @@ Per ora mentre la roulette gira non compaiono: si vede la loro icona quando arri
 
 ## Sfera casuale (21)
 
-Effetto casuale quando la usi. Codice: [`MysteryOrb.cpp`](../PulsarEngine/Unhinged/Items/MysteryOrb.cpp). Usa l'icona della piuma.
+Effetto casuale quando la usi. È nella categoria [Casuale](Oggetti.md). Codice: [`MysteryOrb.cpp`](../PulsarEngine/Unhinged/Items/MysteryOrb.cpp). Usa l'icona della piuma.
 
 | Effetto | Non primo | 1° posto |
 |---|---|---|

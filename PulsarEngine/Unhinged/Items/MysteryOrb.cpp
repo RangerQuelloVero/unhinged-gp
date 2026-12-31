@@ -59,7 +59,7 @@ static int PickEffect(u8 playerId) {
 class MysteryOrb : public NewItem {
 public:
     //the icon takes the place of the feather's, which this mod does not use
-    MysteryOrb() : NewItem("feather", CAT_MEDIUM_SPEED, 3, false) { this->notFirstOnline = true; }
+    MysteryOrb() : NewItem("feather", CAT_RANDOM, 1, false) { this->notFirstOnline = true; }
 
     void OnUse(Item::Player& player) const override {
         const int effect = PickEffect(player.id);

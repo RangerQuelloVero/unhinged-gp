@@ -11,13 +11,14 @@ const u8 GapSteps[GAP_COUNT] = { 0, 15, 35, 65, 100, 200 };
 //Based on distance and not on position, so it works with any number of players
 const u8 CategoryWeights[CAT_COUNT][GAP_COUNT + 1] = {
 //     1st  0.00  0.15  0.35  0.65  1.00  2.00+
-    {  52,   24,   10,    2,    0,    0,    0 }, //defense
-    {  38,   42,   30,   16,    6,    0,    0 }, //light attack
-    {   7,   18,   22,   20,   12,    4,    0 }, //light speed
-    {   3,    8,   12,   14,   10,    4,    0 }, //medium attack
-    {   0,    8,   24,   38,   42,   36,   26 }, //medium speed
-    {   0,    0,    2,    8,   16,   22,   26 }, //devastating attack
-    {   0,    0,    0,    2,   14,   34,   48 }, //devastating speed
+    {  48,  22,  10,   2,   0,   0,   0 }, //defense
+    {  35,  39,  29,  16,   6,   0,   0 }, //light attack
+    {   6,  17,  21,  20,  12,   4,   0 }, //light speed
+    {   3,   8,  12,  14,  10,   4,   0 }, //medium attack
+    {   0,   6,  18,  30,  33,  28,  20 }, //medium speed
+    {   0,   0,   2,   8,  17,  22,  25 }, //devastating attack
+    {   0,   0,   0,   2,  14,  34,  47 }, //devastating speed
+    {   8,    8,    8,    8,    8,    8,    8 }, //random effect, the same for everyone
 };
 
 const ItemInfo ItemTable[ITEM_TOTAL] = { //in ItemId order
@@ -36,7 +37,7 @@ const ItemInfo ItemTable[ITEM_TOTAL] = { //in ItemId order
     { CAT_MEDIUM_SPEED, 3, false, COOLDOWN_NONE },              //mega mushroom
     { CAT_MEDIUM_ATTACK, 1, true, COOLDOWN_BLOOPER },           //blooper
     { CAT_MEDIUM_ATTACK, 1, true, COOLDOWN_POW },               //POW block
-    { CAT_MEDIUM_SPEED, 1, false, COOLDOWN_NONE },              //thunder cloud
+    { CAT_RANDOM, 1, false, COOLDOWN_NONE },                    //thunder cloud
     { CAT_DEVASTATING_SPEED, 1, false, COOLDOWN_NONE },         //bullet bill
     { CAT_LIGHT_ATTACK, 1, false, COOLDOWN_NONE },              //triple green shell
     { CAT_LIGHT_ATTACK, 1, false, COOLDOWN_NONE },              //triple red shell

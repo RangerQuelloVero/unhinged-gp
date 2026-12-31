@@ -6,13 +6,7 @@
 
 namespace Pulsar {
 namespace Race {
-//Mega TC
-void MegaTC(Kart::Movement& movement, int frames, int unk0, int unk1) {
-    if(System::sInstance->IsContext(PULSAR_MEGATC)) movement.ActivateMega();
-    else movement.ApplyLightningEffect(frames, unk0, unk1);
-}
-kmCall(0x80580630, MegaTC);
-
+//Mega TC: what the strike does is in Unhinged/Items/ThunderCloud.cpp
 void LoadCorrectTCBRRES(Item::ObjKumo& objKumo, const char* mdlName, const char* shadowSrc, u8 whichShadowListToUse,
     Item::Obj::AnmParam* anmParam) {
     if(System::sInstance->IsContext(PULSAR_MEGATC)) objKumo.LoadGraphics("megaTC.brres", mdlName, shadowSrc, 1, anmParam,

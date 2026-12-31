@@ -92,9 +92,10 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     if(total == 0) return MUSHROOM;
     if(isHuman) { //for the development window: how likely each label was for this box, in thousandths
         u32 labels[CAT_COUNT];
+        const int shown = sizeof(Dev::state.lastChances) / sizeof(u32); //the window has no room for the random label
         for(int i = 0; i < CAT_COUNT; ++i) labels[i] = 0;
         for(int i = 0; i < count; ++i) labels[i < ITEM_TOTAL ? ItemTable[i].category : NewItem::Get(i - ITEM_TOTAL).category] += weights[i] / 16;
-        for(int i = 0; i < CAT_COUNT; ++i) Dev::state.lastChances[i] = labels[i] * 1000 / (total / 16 + 1);
+        for(int i = 0; i < shown; ++i) Dev::state.lastChances[i] = labels[i] * 1000 / (total / 16 + 1);
         Dev::state.boxes++;
     }
 

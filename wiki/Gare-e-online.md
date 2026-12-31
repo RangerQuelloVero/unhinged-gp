@@ -6,9 +6,9 @@ Grand Prix, VS e gare online durano 20 giri ([`LapCount.cpp`](../PulsarEngine/Un
 
 ## Derapata ibrida
 
-Nel selettore di derapata l'automatica si chiama ora **Ibrida**. Scegliendola si ottiene la derapata ibrida: il kart deriva da solo come prima, ma tenendo premuto il tasto di derapata si deriva a mano, con i mini turbo. Non vale nelle prove a tempo. Codice: [`HybridDrift.cpp`](../PulsarEngine/Unhinged/Race/HybridDrift.cpp).
+Nel selettore di derapata l'automatica si chiama ora **Ibrida**. Scegliendola si ottiene la derapata ibrida: il kart deriva da solo finché non premi il tasto di derapata; premendolo si deriva a mano, con i mini turbo, fino alla fine di quella derapata. Il comportamento ricalca quello di Retro Rewind. Non vale nelle prove a tempo. Codice: [`HybridDrift.cpp`](../PulsarEngine/Unhinged/Race/HybridDrift.cpp).
 
-Idea già diffusa in altre mod (l'originale è il codice di Ismy e CLF78); questa è un'implementazione scritta da zero. Provata una volta offline: dopo la prima derapata il kart restava spostato di lato; il difetto è stato corretto. Poi è stato corretto anche un colpo di frusta entrando in derapata manuale (da riprovare). La telecamera ora segue anche la derapata a mano come in automatica, senza restare di traverso (il ritorno dietro al kart è ammorbidito, da riprovare).
+Idea già diffusa in altre mod (l'originale è il codice di Ismy e CLF78); questa è un'implementazione scritta da zero. Provata una volta offline: dopo la prima derapata il kart restava spostato di lato; il difetto è stato corretto. Poi è stato corretto anche un colpo di frusta entrando in derapata manuale (da riprovare). In seguito la derapata è stata riscritta e la telecamera resta come in automatica anche derapando a mano, senza scatti: provata offline.
 
 ## Derapata delle moto
 

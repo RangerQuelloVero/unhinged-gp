@@ -2,6 +2,12 @@
 
 Le più recenti in alto.
 
+## Non pubblicato
+
+- Nuova categoria di oggetti [Casuale](Oggetti.md) (Nuvola Fulmine e Sfera casuale), 8% a qualsiasi distanza. Da provare.
+- La [Nuvola Fulmine](Oggetti.md#nuvola-fulmine) dà Mega o Fulmine secondo la posizione: più sei indietro, più è probabile il Mega. Da provare.
+- [Derapata ibrida](Gare-e-online.md) riscritta sul comportamento di Retro Rewind: l'automatica non scivola più di lato e il passaggio alla derapata a mano avviene appena premi il tasto. La telecamera resta come in automatica anche derapando a mano, senza scatto a fine derapata. Da provare.
+
 ## 0.2 (beta), 31/12/2026
 
 - La mod ora gioca online sul server del progetto, **UGP Connection**, installato su una VM propria: non serve più una licenza nuova. Tutti vanno aggiornati: chi ha una versione precedente è su un altro server. La versione PC va compilata con Bozo Wizard 0.8.0 o successivo.

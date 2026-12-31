@@ -1,6 +1,5 @@
 #include <kamek.hpp>
 #include <MarioKartWii/Effect/EffectMgr.hpp>
-#include <MarioKartWii/Input/ControllerHolder.hpp>
 #include <MarioKartWii/Kart/KartManager.hpp>
 #include <MarioKartWii/Kart/KartMovement.hpp>
 #include <MarioKartWii/Kart/KartPlayer.hpp>
@@ -8,126 +7,186 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <Unhinged/Modes.hpp>
 
-//Hybrid drift instead of automatic: who picks automatic still drifts on its own, but pressing the drift button
-//drifts by hand, with mini turbos. It works by turning the kart's automatic drift flag off while doing so.
+//Hybrid drift instead of automatic: who picks automatic drifts on its own until the drift button is pressed,
+//then drifts by hand, with mini turbos, until that drift is over. It behaves like the one of Retro Rewind.
 //Time trials keep the game's automatic drift (ghosts)
 
 namespace Unhinged {
 namespace Race {
 
 static const u32 CPU = 0x1, REAL_LOCAL = 0x2, AUTOMATIC = 0x10, GHOST = 0x40; //Kart::Status::bitfield4
-static const u32 MANUAL_DRIFT = 0x8, HOP = 0x80000; //Kart::Status::bitfield0
-static const u16 DRIFT_BUTTON = 0x8; //Input::State::buttonActions
-static const int MAX_KARTS = 24;
+//Kart::Status::bitfield0
+static const u32 DRIFT_INPUT = 0x4, MANUAL_DRIFT = 0x8, HOP_START = 0x80, HOP = 0x80000, AUTO_DRIFT = 0x10000000;
 
-static bool isHybrid[MAX_KARTS]; //picked automatic: the flag alone is not enough, it is off while drifting by hand
-
-//Both drifts turn the direction of the kart by an angle of their own, and the game only changes the one of the
-//drift in use: the other has to be brought back to zero, at the pace the game uses (a stat of the vehicle)
-static void Straighten(float& angle, float step) {
-    if(angle > step) angle -= step;
-    else if(angle < -step) angle += step;
-    else angle = 0.0f;
-}
-
-//Status of the local players with hybrid drift, read by the camera hooks. Extern for the assembly
-extern "C" { const Kart::Status* ugpHybridStatus[4]; }
-static int hybridStatusCount;
-//Part of the game's pace at which the camera comes back behind a hybrid kart, lower is softer
-extern "C" { float ugpCameraSoftness = 0.35f; }
-
+//The local players with hybrid drift. Extern for the assembly, which relies on the layout: 8 bytes each
+struct HybridSlot {
+    const Kart::Status* status;
+    u32 type; //of the vehicle: kart, outside drift bike, inside drift bike
+};
+extern "C" { HybridSlot ugpHybrid[4]; }
+static int hybridCount;
 static void ResetHybrid() {
-    for(int i = 0; i < 4; ++i) ugpHybridStatus[i] = nullptr;
-    hybridStatusCount = 0;
-    for(int i = 0; i < MAX_KARTS; ++i) isHybrid[i] = false;
+    for(int i = 0; i < 4; ++i) ugpHybrid[i].status = nullptr;
+    hybridCount = 0;
 }
 static RaceLoadHook hybridLoad(ResetHybrid);
 
-static void UpdateHybrid() {
+//Runs for every kart right after its inputs have been read, before its movement is updated
+extern "C" void ugpHybridInput(Kart::Status* status) {
     if(!IsUnhingedRace(Racedata::sInstance->racesScenario.settings.gamemode)) return;
+    const u32 flags = status->bitfield4;
+    if((flags & (CPU | GHOST)) != 0 || (flags & REAL_LOCAL) == 0) return;
+
+    int slot = 0;
+    while(slot < hybridCount && ugpHybrid[slot].status != status) ++slot;
+
     const Kart::Manager* manager = Kart::Manager::sInstance;
-    for(int i = 0; i < manager->playerCount && i < MAX_KARTS; ++i) {
-        Kart::Player* player = manager->players[i];
-        Kart::Status* status = player->pointers.kartStatus;
-        const u32 flags = status->bitfield4;
-        if((flags & (CPU | GHOST)) != 0 || (flags & REAL_LOCAL) == 0) continue;
-        if((flags & AUTOMATIC) != 0 && !isHybrid[i]) {
-            isHybrid[i] = true;
-            if(hybridStatusCount < 4) ugpHybridStatus[hybridStatusCount++] = status;
-        }
-        if(!isHybrid[i]) continue;
+    int index = 0;
+    while(index < manager->playerCount && manager->players[index]->pointers.kartStatus != status) ++index;
+    if(index >= manager->playerCount) return;
+    Kart::Player* player = manager->players[index];
 
-        const bool pressed = (player->GetControllerHolder().inputStates[0].buttonActions & DRIFT_BUTTON) != 0;
-        const bool manual = pressed || (status->bitfield0 & (MANUAL_DRIFT | HOP)) != 0;
-        Kart::Movement* movement = player->pointers.kartMovement;
-        const float step = player->GetStats().unknown_0x68;
-        if(manual) {
-            status->bitfield4 &= ~AUTOMATIC;
-            //left in place it would add to the manual drift and whip the kart around
-            Straighten(movement->autoDriftAngle, step);
-        }
-        else {
-            status->bitfield4 |= AUTOMATIC;
-            //left in place the kart would keep sliding sideways while going straight
-            Straighten(movement->outsideDriftAngle, step);
-        }
+    if(slot == hybridCount) { //not known yet
+        if((flags & AUTOMATIC) == 0 || hybridCount >= 4) return;
+        ugpHybrid[slot].status = status;
+        ugpHybrid[slot].type = player->GetStats().type;
+        ++hybridCount;
+    }
 
-        //the drift sparks follow their own copy of the choice
-        Effects::Mgr* effects = Effects::Mgr::sInstance;
-        if(effects != nullptr && effects->players[i] != nullptr) effects->players[i]->isAutomaticDrift = !manual;
+    if((status->bitfield0 & (DRIFT_INPUT | HOP_START)) != 0) {
+        status->bitfield4 &= ~AUTOMATIC;
+        status->bitfield0 &= ~AUTO_DRIFT;
+    }
+    else if((status->bitfield0 & (MANUAL_DRIFT | HOP)) == 0) status->bitfield4 |= AUTOMATIC;
+
+    //The angle of the automatic drift never builds up: left to grow it makes the kart slide sideways
+    player->pointers.kartMovement->autoDriftAngle = 0.0f;
+
+    //the drift sparks follow their own copy of the choice
+    Effects::Mgr* effects = Effects::Mgr::sInstance;
+    if(effects != nullptr && effects->players[index] != nullptr) {
+        effects->players[index]->isAutomaticDrift = (status->bitfield4 & AUTOMATIC) != 0;
     }
 }
-static RaceFrameHook hybridFrame(UpdateHybrid);
 
-//The camera has its own way of following a drift by hand: turned sideways, then snapping back when the drift
-//ends. For hybrid players it always reads the flag as automatic. These replace "lwz r0,0x14(status)";
-//only r0, r12 and cr0 can be used
-#define CAMERA_FLAGS(name, status) \
-    static asmFunc name() { \
-        ASM( \
-            nofralloc; \
-            lis r12, ugpHybridStatus@ha; \
-            addi r12, r12, ugpHybridStatus@l; \
-            lwz r0, 0(r12); cmplw status, r0; beq hybrid; \
-            lwz r0, 4(r12); cmplw status, r0; beq hybrid; \
-            lwz r0, 8(r12); cmplw status, r0; beq hybrid; \
-            lwz r0, 12(r12); cmplw status, r0; beq hybrid; \
-            lwz r0, 0x14(status); \
-            blr; \
-        hybrid: \
-            lwz r0, 0x14(status); \
-            ori r0, r0, 0x10; \
-            blr; \
-        ) \
-    }
-
-CAMERA_FLAGS(CameraOffsetFlags, r3)
-kmCall(0x805a311c, CameraOffsetFlags);
-CAMERA_FLAGS(CameraReturnFlags, r4)
-kmCall(0x805a3294, CameraReturnFlags);
-
-//Replaces "lfs f2,0x10c(r30)", the pace of the return with automatic drift. r4 is still the status;
-//f0 is loaded again right after
-static asmFunc CameraReturnPace() {
+//Replaces "mr r3,r30", the status, at the end of the input update
+static asmFunc InputDone() {
     ASM(
         nofralloc;
-        lis r12, ugpHybridStatus@ha;
-        addi r12, r12, ugpHybridStatus@l;
-        lwz r0, 0(r12); cmplw r4, r0; beq hybrid;
-        lwz r0, 4(r12); cmplw r4, r0; beq hybrid;
-        lwz r0, 8(r12); cmplw r4, r0; beq hybrid;
-        lwz r0, 12(r12); cmplw r4, r0; beq hybrid;
-        lfs f2, 0x10c(r30);
-        blr;
-    hybrid:
-        lfs f2, 0x10c(r30);
-        lis r12, ugpCameraSoftness@ha;
-        lfs f0, ugpCameraSoftness@l(r12);
-        fmuls f2, f2, f0;
+        stwu r1, -0x10(r1);
+        mflr r0;
+        stw r0, 0x14(r1);
+        mr r3, r30;
+        bl ugpHybridInput;
+        mr r3, r30;
+        lwz r0, 0x14(r1);
+        mtlr r0;
+        addi r1, r1, 0x10;
         blr;
     )
 }
-kmCall(0x805a32a0, CameraReturnPace);
+kmCall(0x80594aa8, InputDone);
+
+//Replaces "lwz r0,0x14(r4)" before the game decides whether to read the drift button, which it does not do
+//with automatic drift. Only r0, r12 and cr0 can be used in this hook and in the next one
+static asmFunc DriftButtonFlags() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 0x14(r4);
+        blr;
+    hybrid:
+        lwz r0, 0x14(r4);
+        rlwinm r0, r0, 0, 28, 26; //not automatic
+        blr;
+    )
+}
+kmCall(0x80594a58, DriftButtonFlags);
+
+//Replaces "lwz r0,0x14(status)" where the movement picks between the two drifts. Karts, and outside drift
+//bikes while not drifting on their own, take the manual path: it is what straightens them after a drift.
+//Inside drift bikes are left as they are
+static asmFunc DriftPathFlags() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r3, r0; beq found;
+        lwzu r0, 8(r12); cmplw r3, r0; beq found;
+        lwzu r0, 8(r12); cmplw r3, r0; beq found;
+        lwzu r0, 8(r12); cmplw r3, r0; beq found;
+    vanilla:
+        lwz r0, 0x14(r3);
+        blr;
+    found:
+        lwz r0, 4(r12);
+        cmpwi r0, 2; //inside drift bike
+        beq vanilla;
+        cmpwi r0, 0; //kart
+        beq manual;
+        lwz r0, 4(r3);
+        andis. r0, r0, 0x1000; //drifting on its own
+        bne vanilla;
+    manual:
+        lwz r0, 0x14(r3);
+        rlwinm r0, r0, 0, 28, 26;
+        blr;
+    )
+}
+kmCall(0x8057930c, DriftPathFlags);
+kmCall(0x80578dcc, DriftPathFlags);
+
+//The camera of a hybrid player moves like the one of automatic drift, also while drifting by hand: it never
+//swings to the side, so there is nothing for it to snap back from when the drift ends.
+//Replaces "lwz r5,4(r4)", the status flags with which the camera decides to swing out. Only r0, r12 and cr0
+//can be used
+static asmFunc CameraDriftFlags() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r4, r0; beq hybrid;
+        lwz r5, 4(r4);
+        blr;
+    hybrid:
+        lwz r5, 4(r4);
+        rlwinm r5, r5, 0, 29, 27; //no manual drift
+        rlwinm r5, r5, 0, 13, 11; //no hop
+        blr;
+    )
+}
+kmCall(0x805a30b0, CameraDriftFlags);
+
+//The camera also asks "is the drift automatic?" to scale its position, which would jump each time a hybrid
+//player changes drift. Replaces that call: for hybrid players the answer is always yes
+static asmFunc CameraIsAutomatic() {
+    ASM(
+        nofralloc;
+        lwz r3, 0(r3);
+        lwz r3, 4(r3);
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 0x14(r3);
+        rlwinm r3, r0, 28, 31, 31;
+        blr;
+    hybrid:
+        li r3, 1;
+        blr;
+    )
+}
+kmCall(0x805a35bc, CameraIsAutomatic);
 
 }//namespace Race
 }//namespace Unhinged

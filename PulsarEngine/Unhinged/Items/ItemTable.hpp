@@ -14,6 +14,7 @@ enum Category {
     CAT_MEDIUM_SPEED,
     CAT_DEVASTATING_ATTACK,
     CAT_DEVASTATING_SPEED,
+    CAT_RANDOM, //items with a random effect
     CAT_COUNT
 };
 
