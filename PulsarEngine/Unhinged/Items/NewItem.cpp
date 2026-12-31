@@ -9,11 +9,13 @@ namespace Items {
 NewItem* NewItem::items[NewItem::MAX_ITEMS];
 int NewItem::count = 0;
 
-NewItem::NewItem(const char* iconPane, Category category, u8 share, bool notFirst) :
+NewItem::NewItem(u8 id, const char* iconPane, Category category, u8 share, bool notFirst) :
     iconPane(iconPane), category(category), share(share), notFirst(notFirst), notFirstOnline(false), id(0) {
-    if(count < MAX_ITEMS) {
-        id = static_cast<u8>(FIRST_ID + count);
-        items[count++] = this;
+    //ids go from FIRST_ID on without holes: the other code walks them
+    if(id >= FIRST_ID && id < FIRST_ID + MAX_ITEMS) {
+        this->id = id;
+        items[id - FIRST_ID] = this;
+        ++count;
     }
 }
 

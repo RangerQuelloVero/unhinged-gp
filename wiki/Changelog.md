@@ -4,11 +4,28 @@ Le più recenti in alto.
 
 ## Non pubblicato
 
+## 0.3 (beta), 31/12/2026
+
+- Tolto l'evento **Kamek**: instabile.
+- [Secondo oggetto](Oggetti.md#secondo-oggetto-riserva) di riserva, come in Mario Kart 8 Deluxe. Da provare.
+- Meno memoria usata: gli [eventi](Eventi.md#come-vengono-distribuiti) della gara si decidono al caricamento, e le comete si caricano solo se servono. Gli eventi si ripetono molto meno. Da provare.
+- Nuovo oggetto [Boo](Oggetti-nuovi.md#boo-23): ruba a un rivale l'oggetto più adatto alla tua posizione e per 7-10 secondi (di più se sei avanti) sei un fantasma, semitrasparente per te, invisibile agli altri e attraversato da tutto.
+- L'evento Ghiaccio diventa [Bufera](Eventi.md#bufera-estremo): cielo bianco e neve nel vento, gusci più lenti, banane e false scatole che scivolano. Da provare.
+- [Eventi più frequenti](Eventi.md#come-vengono-distribuiti): 4 o 5 per gara (1 volta su 20 sono 6), di cui 2 o 3 estremi, con pause di circa 2 giri. Da provare.
+- Nuovo evento estremo [Tornado](Eventi.md#tornado-estremo): cielo grigio, foschia e raffiche di vento che spostano i kart. Primo prototipo, da provare.
+- [Bolla scudo](Oggetti-nuovi.md): ora si vede, come sfera semitrasparente attorno al pilota, e cade durante la pioggia di oggetti. Da provare.
+- [Calamako](Oggetti.md#calamako) rivisto: oltre a sporcare, finché dura l'inchiostro toglie dal 5 al 10% ad alcune statistiche scelte a caso. Da provare.
+- Impostazioni di Pulsar tolte: **CT Layout**, **Draggable Blues**, **Speedometer Fractional** e **Allow Mii Heads**. Restano ai valori normali anche per chi ne aveva salvato un altro; le teste Mii sulla minimappa seguono la scelta di ogni giocatore, anche nelle stanze fra amici. Da provare.
+- Nuovo evento [Orda di Goomba](Eventi.md#orda-di-goomba-leggero): gruppi di Goomba che attraversano la strada. Per ora spento: blocca il gioco alla gara successiva.
+- Tolte le gare Online TT (OTT): niente pagina **OnlineTT Settings** nelle impostazioni e niente pulsante nella scelta delle gare online. Chi l'aveva attivata non la avvia più. Da provare.
+- [Pioggia di oggetti](Eventi.md#pioggia-di-oggetti-leggero) molto più fitta, anche online, con quasi tutti gli oggetti della ruota; non si ferma più quando la pista è piena. Da provare.
+- Pallottolo Bill, Fulmine, Calamako, POW, Mega e Fungo d'oro ora restano a terra e, se li tocchi, si attivano. Da provare.
+- Evento [Ghiaccio](Eventi.md#bufera-estremo): meno aderenza in derapata (da 0,3 a 0,2). Da provare.
 - Nuova categoria di oggetti [Casuale](Oggetti.md) (Nuvola Fulmine e Sfera casuale), 8% a qualsiasi distanza. Da provare.
 - La [Nuvola Fulmine](Oggetti.md#nuvola-fulmine) dà Mega o Fulmine secondo la posizione: più sei indietro, più è probabile il Mega. Da provare.
-- [Derapata ibrida](Gare-e-online.md) riscritta sul comportamento di Retro Rewind: l'automatica non scivola più di lato e il passaggio alla derapata a mano avviene appena premi il tasto. La telecamera resta come in automatica anche derapando a mano, senza scatto a fine derapata. Da provare.
 - [Derapate](Gare-e-online.md#livelli-di-derapata) con un livello in più: viola per i kart, arancione per le moto. Provate offline, online da provare.
 - Nuovo evento leggero [Frenesia della derapata](Eventi.md#frenesia-della-derapata-leggero): le derapate si caricano 3 volte più in fretta e hanno un livello in più. Provata offline, online da provare.
+- [Derapata ibrida](Gare-e-online.md) riscritta sul comportamento di Retro Rewind: l'automatica non scivola più di lato e il passaggio alla derapata a mano avviene appena premi il tasto. La telecamera resta come in automatica anche derapando a mano, senza scatto a fine derapata. Da provare.
 
 ## 0.2 (beta), 31/12/2026
 
@@ -26,6 +43,7 @@ Le più recenti in alto.
 ## 0.1.4 (beta), 30/12/2026
 
 - Nuovo evento estremo [Ghiaccio](Eventi.md), da provare.
+- Nuovo evento leggero [Kamek](Eventi.md), prototipo con le forme Goomba e Koopa, da provare.
 - [Derapata ibrida](Gare-e-online.md) al posto dell'automatica, da provare.
 - Impostazione [Bike Drift](Gare-e-online.md): moto inside o outside, da provare.
 - Online: attivati anche oggetti nuovi e scelta inside/outside, da provare.

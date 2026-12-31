@@ -98,9 +98,7 @@ kmWrite32(0x807F4DB8, 0x38000001);
 
 //Draggable blue shells
 static void DraggableBlueShells(Item::PlayerObj& sub) {
-    if (Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_RACE, SETTINGRACE_RADIO_BLUES) == RACESETTING_DRAGGABLE_BLUES_DISABLED) {
-        sub.isNotDragged = true;
-    }
+    sub.isNotDragged = true; //Unhinged: blue shells are never dragged, there is no option
 }
 kmBranch(0x807ae8ac, DraggableBlueShells);
 

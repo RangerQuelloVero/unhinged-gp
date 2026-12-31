@@ -43,6 +43,8 @@ struct State {
     u32 lastChances[7]; //0x40, for each label, in thousandths
     u32 eventCount; //0x5c
     char eventNames[MAX_EVENTS][NAME_LENGTH]; //0x60
+    u32 freeMemory[2]; //0xe0, bytes free in the race's heaps of MEM1 and MEM2, written by the game
+    u32 lowestMemory[2]; //0xe8, the least there was since the race loaded
 };
 
 extern State state;

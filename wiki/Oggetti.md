@@ -41,10 +41,11 @@ Giocatore umano, tutti gli oggetti disponibili. Se uno è escluso, il suo peso s
 
 | Oggetto | Categoria | Quota | 1° | 0 | 0,15 | 0,35 | 0,65 | 1 | 2+ |
 |---|---|---|---|---|---|---|---|---|---|
-| Banana | Difesa | 4 | 17,7 | 8,0 | 3,6 | 0,7 | 0 | 0 | 0 |
-| Falsa Scatola | Difesa | 3 | 13,3 | 6,0 | 2,7 | 0,5 | 0 | 0 | 0 |
-| Triple Banane | Difesa | 2 | 8,9 | 4,0 | 1,8 | 0,4 | 0 | 0 | 0 |
-| [Bolla scudo](Oggetti-nuovi.md) | Difesa | 2 | 8,9 | 4,0 | 1,8 | 0,4 | 0 | 0 | 0 |
+| Banana | Difesa | 4 | 14,8 | 6,8 | 3,1 | 0,6 | 0 | 0 | 0 |
+| Falsa Scatola | Difesa | 3 | 11,1 | 5,1 | 2,3 | 0,5 | 0 | 0 | 0 |
+| Triple Banane | Difesa | 2 | 7,4 | 3,4 | 1,5 | 0,3 | 0 | 0 | 0 |
+| [Bolla scudo](Oggetti-nuovi.md) | Difesa | 2 | 7,4 | 3,4 | 1,5 | 0,3 | 0 | 0 | 0 |
+| [Boo](Oggetti-nuovi.md#boo-23) | Difesa | 2 | 7,4 | 3,4 | 1,5 | 0,3 | 0 | 0 | 0 |
 | Guscio Verde | Attacco leggero | 2 | 11,8 | 13,0 | 9,7 | 5,3 | 2,0 | 0 | 0 |
 | Guscio Rosso | Attacco leggero | 2 | 11,8 | 13,0 | 9,7 | 5,3 | 2,0 | 0 | 0 |
 | Tripli Gusci Verdi | Attacco leggero | 1 | 5,9 | 6,5 | 4,8 | 2,7 | 1,0 | 0 | 0 |
@@ -62,6 +63,25 @@ Giocatore umano, tutti gli oggetti disponibili. Se uno è escluso, il suo peso s
 | Guscio Blu | Attacco devastante | 2 | 0 | 0 | 1,3 | 5,3 | 11,3 | 14,7 | 16,7 |
 | Fulmine | Attacco devastante | 1 | 0 | 0 | 0,7 | 2,7 | 5,7 | 7,3 | 8,3 |
 | Bill Pallottola | Velocità devastante | 1 | 0 | 0 | 0 | 2,0 | 14,0 | 34,0 | 47,0 |
+
+## Secondo oggetto (riserva)
+
+Come in Mario Kart 8 Deluxe: se hai già un oggetto in mano (o la roulette sta girando), la scatola successiva riempie una **riserva**, mostrata in un riquadro come quello principale, grande la metà: gli oggetti scorrono come in una roulette per un secondo, poi compare il tuo e, quando tocca a lui, scivola nella finestra principale. La seconda scatola vale solo **2,5 secondi** dopo la prima, per non prendere due oggetti di fila sulle file di scatole sfalsate. Quando la finestra resta vuota per mezzo secondo, la riserva passa in mano.
+
+- L'oggetto di riserva si sceglie **quando prendi la scatola**, con la posizione e il distacco di quel momento.
+- Non c'è un tasto per scambiare i due oggetti.
+- Mentre sei invisibile col [Boo](Oggetti-nuovi.md#boo-23) la riserva aspetta, per lasciare posto all'oggetto rubato.
+- Fulmine e colpi tolgono solo l'oggetto in mano, non la riserva.
+- Vale anche per i bot. Online ogni console tiene la riserva dei suoi kart. **Non ancora provato in gioco.** Codice: [`Reserve.cpp`](../PulsarEngine/Unhinged/Items/Reserve.cpp).
+
+## Calamako
+
+Codice: [`SquidEffect.cpp`](../PulsarEngine/Unhinged/Items/SquidEffect.cpp). L'inchiostro è quello del gioco; in più, **finché il kart è sporco**, perde un po' di statistiche.
+
+- Ogni colpo abbassa da **2 a 4** statistiche a caso, ognuna dal **5% al 10%** per conto suo.
+- Le statistiche possibili: velocità massima, accelerazione, maneggevolezza, derapata, fuoristrada, durata del mini turbo.
+- Vale per chiunque venga sporcato, CPU comprese, in Grand Prix, VS e online.
+- Quando l'inchiostro finisce tutto torna normale. Da provare.
 
 ## Nuvola Fulmine
 

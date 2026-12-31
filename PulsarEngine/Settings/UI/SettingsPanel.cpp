@@ -8,6 +8,20 @@
 namespace Pulsar {
 namespace UI {
 
+//Unhinged: the options taken off the menu. Their place in the saved settings stays, the game ignores what is saved there
+static int GetHiddenRadio(int sheet) {
+    if(sheet == Settings::SETTINGSTYPE_MENU) return SETTINGMENU_RADIO_LAYOUT;
+    if(sheet == Settings::SETTINGSTYPE_RACE) return SETTINGRACE_RADIO_BLUES;
+    if(sheet == Settings::SETTINGSTYPE_HOST) return SETTINGHOST_ALLOW_MIIHEADS;
+    return -1;
+}
+
+//Setting shown by a row of the page: the rows close the gap left by the hidden one
+static int GetRadioSetting(int sheet, int row) {
+    const int hidden = GetHiddenRadio(sheet);
+    return (hidden >= 0 && row >= hidden) ? row + 1 : row;
+}
+
 //SETTINGS PANEL
 SettingsPanel::SettingsPanel()
 {
@@ -173,23 +187,25 @@ void SettingsPanel::OnActivate() {
     for(int i = 0; i < Settings::Params::maxRadioCount; ++i) {
         RadioButtonControl& radio = this->radioButtonControls[i];
         bool isDisabled = false;
-        if(i >= Settings::Params::radioCount[this->sheetIdx]) isDisabled = true;
+        const int shownCount = Settings::Params::radioCount[this->sheetIdx] - (GetHiddenRadio(this->sheetIdx) >= 0 ? 1 : 0);
+        if(i >= shownCount) isDisabled = true;
         radio.isHidden = isDisabled;
         radio.manipulator.inaccessible = isDisabled;
 
         if(!isDisabled) {
-            radio.buttonsCount = Settings::Params::buttonsPerPagePerRow[this->sheetIdx][radio.id];
-            const u8 setting = this->radioSettings[this->sheetIdx][radio.id];
+            const int settingIdx = GetRadioSetting(this->sheetIdx, radio.id);
+            radio.buttonsCount = Settings::Params::buttonsPerPagePerRow[this->sheetIdx][settingIdx];
+            const u8 setting = this->radioSettings[this->sheetIdx][settingIdx];
             radio.chosenButtonId = setting;
             radio.selectedButtonId = setting;
             u32 bmgCategory = this->bmgOffset + BMG_RADIO_SETTINGS + (this->catIdx << 12);
-            radio.SetMessage(radio.id + bmgCategory);
+            radio.SetMessage(settingIdx + bmgCategory);
 
             for(int j = 0; j < 4; ++j) {
                 bool isHidden = false;
-                if(j >= Settings::Params::buttonsPerPagePerRow[this->sheetIdx][radio.id]) isHidden = true;
+                if(j >= Settings::Params::buttonsPerPagePerRow[this->sheetIdx][settingIdx]) isHidden = true;
                 radio.optionButtonsArray[j].isHidden = isHidden;
-                if(!isHidden) radio.optionButtonsArray[j].SetMessage((radio.id + 1 << 4) + j + bmgCategory);
+                if(!isHidden) radio.optionButtonsArray[j].SetMessage((settingIdx + 1 << 4) + j + bmgCategory);
             }
         }
     }
@@ -198,6 +214,7 @@ void SettingsPanel::OnActivate() {
         TextUpDownValueControl& valueControl = this->textUpDown[i];
         bool isDisabled = false;
         if(i >= Settings::Params::scrollerCount[this->sheetIdx]) isDisabled = true;
+        if(this->sheetIdx == Settings::SETTINGSTYPE_RACE) isDisabled = true; //Unhinged: no speedometer decimals option
         scroller.isHidden = isDisabled;
         scroller.manipulator.inaccessible = isDisabled;
         scroller.optionsCount = Settings::Params::optionsPerPagePerScroller[this->sheetIdx][i];
@@ -311,11 +328,11 @@ void SettingsPanel::OnButtonClick(PushButton& button, u32 direction) {
 }
 
 void SettingsPanel::OnRadioButtonClick(RadioButtonControl& radioButtonControl, u32 hudSlotId, u32 optionId) {
-    this->radioSettings[this->sheetIdx][radioButtonControl.id] = optionId;
+    this->radioSettings[this->sheetIdx][GetRadioSetting(this->sheetIdx, radioButtonControl.id)] = optionId;
 }
 
 void SettingsPanel::OnRadioButtonChange(RadioButtonControl& radioButtonControl, u32 hudSlotId, u32 optionId) {
-    this->bottomText->SetMessage(this->bmgOffset + BMG_RADIO_SETTINGS + (this->catIdx << 12) + (radioButtonControl.id + 1 << 8) + optionId);
+    this->bottomText->SetMessage(this->bmgOffset + BMG_RADIO_SETTINGS + (this->catIdx << 12) + (GetRadioSetting(this->sheetIdx, radioButtonControl.id) + 1 << 8) + optionId);
 }
 
 void SettingsPanel::OnUpDownClick(UpDownControl& upDownControl, u32 hudSlotId) {
@@ -341,7 +358,10 @@ void SettingsPanel::OnUpDownSelect(UpDownControl& upDownControl, u32 hudSlotId) 
 }
 
 int SettingsPanel::GetNextSheetIdx(s32 direction) {
-    return (this->sheetIdx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
+    int idx = (this->sheetIdx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
+    //Unhinged: the Online TT page is skipped. It stays in the list so the saved settings keep their layout
+    if(idx == Settings::SETTINGSTYPE_OTT) idx = (idx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
+    return idx;
 }
 
 int SettingsPanel::GetNextBMGOffset(s32 direction) {

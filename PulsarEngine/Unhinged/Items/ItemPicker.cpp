@@ -6,6 +6,7 @@
 #include <MarioKartWii/Race/Raceinfo/Raceinfo.hpp>
 #include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Items/ItemTable.hpp>
+#include <Unhinged/Items/Reserve.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Modes.hpp>
 
@@ -15,6 +16,7 @@ namespace Items {
 static const int CPU_MAX_GAP = 65; //CPUs never get the items meant for players who are far behind
 static const u32 PRECISION = 64; //keeps the decimals when a label is split between its items
 
+static Item::ItemSlotData* itemSlot; //of this race, known after the first box
 static u32 seed;
 static u32 NextRandom(u32 limit) {
     //the race frame makes two races with the same seed play differently
@@ -34,6 +36,7 @@ static int GetGapToFirst(u8 playerId) {
 
 //Takes the place of the game's choice when a player goes through an item box
 static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool isHuman, bool noTriples, Item::Player* player) {
+    itemSlot = slot;
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
     //Battles and special item boxes keep the original rules for now
     if(!IsUnhingedRace(settings.gamemode) || boxType != 0) {
@@ -107,6 +110,14 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
     return MUSHROOM;
 }
 kmCall(0x807ba160, PickItem);
+
+void ForgetItemSlot() { itemSlot = nullptr; }
+
+ItemId PickReserveItem(Item::Player& player) {
+    if(itemSlot == nullptr) return ITEM_NONE;
+    const u8 position = Raceinfo::sInstance->players[player.id]->position;
+    return PickItem(itemSlot, 0, position, player.isHuman, false, &player);
+}
 
 }//namespace Items
 }//namespace Unhinged

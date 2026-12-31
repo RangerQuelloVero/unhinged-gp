@@ -48,6 +48,7 @@ class CtrlRaceNameBalloon : public LayoutUIControl {
     u8 hudSlotId; //0x175
     u8 playerCount; //0x176
     u8 unknown_0x177;
+public:
     u32 nameSlotId; //0x178 from the associated raceballoons, get the id of the name currently displayed
     RaceBalloons* balloonClass; //0x17C
     nw4r::lyt::Pane* chase_name_null; //0x180

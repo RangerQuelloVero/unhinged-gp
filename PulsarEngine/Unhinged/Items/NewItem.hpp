@@ -14,7 +14,7 @@ To add one, make a file in this folder with:
 
     class Bubble : public NewItem {
     public:
-        Bubble() : NewItem("paneName", CAT_DEFENSE, 3, false) {}
+        Bubble() : NewItem(24, "paneName", CAT_DEFENSE, 3, false) {} //the next free id
         void OnUse(Item::Player& player) const override { ...; player.inventory.RemoveItems(1); }
     };
     static Bubble bubble;
@@ -31,7 +31,8 @@ public:
     static const int FIRST_ID = 21;
     static const int MAX_ITEMS = 11; //the behaviour table has 32 slots
 
-    NewItem(const char* iconPane, Category category, u8 share, bool notFirst);
+    //The id is written down, not counted: it must not depend on the order in which the files are linked
+    NewItem(u8 id, const char* iconPane, Category category, u8 share, bool notFirst);
     virtual void OnUse(Item::Player& player) const = 0;
 
     static int Count() { return count; }

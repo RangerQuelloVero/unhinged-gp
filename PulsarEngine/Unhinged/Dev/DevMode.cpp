@@ -2,6 +2,7 @@
 #include <MarioKartWii/Item/ItemManager.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
+#include <MarioKartWii/Scene/GameScene.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Items/NewItem.hpp>
@@ -73,8 +74,26 @@ static void Run(u8 playerId) {
     }
 }
 
+static void ResetMemory() {
+    for(int i = 0; i < 2; ++i) state.lowestMemory[i] = 0xFFFFFFFF;
+}
+static RaceLoadHook devLoad(ResetMemory);
+
+//How much room is left where the race keeps karts, models and objects: if it runs out the game crashes
+static void MeasureMemory() {
+    const GameScene* scene = GameScene::GetCurrent();
+    if(scene == nullptr) return;
+    EGG::ExpHeap* const heaps[2] = { scene->structsMem1, scene->structsMem2 };
+    for(int i = 0; i < 2; ++i) {
+        if(heaps[i] == nullptr) continue;
+        state.freeMemory[i] = heaps[i]->getTotalFreeSize();
+        if(state.freeMemory[i] < state.lowestMemory[i]) state.lowestMemory[i] = state.freeMemory[i];
+    }
+}
+
 static void Update() {
     state.heartbeat++;
+    MeasureMemory();
 
     int count = 0;
     for(const Events::Event* event = Events::Mgr::Get(0); event != nullptr && count < MAX_EVENTS; event = Events::Mgr::Get(count)) {

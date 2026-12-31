@@ -1,4 +1,4 @@
-Unhinged GP 0.2 (beta)
+Unhinged GP 0.3 (beta)
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
@@ -17,17 +17,19 @@ Installazione su Dolphin
 
 Offline (Grand Prix e Corsa VS)
   - 20 giri
-  - Eventi casuali: nebbia, ghiaccio e pioggia di oggetti, con un loghetto vicino al contagiri
+  - Eventi casuali: nebbia, bufera, tornado, pioggia di oggetti e frenesia della
+    derapata, con un loghetto vicino al contagiri
   - Derapata ibrida: con la derapata automatica puoi anche derapare a mano
   - Moto: derapata inside o outside a scelta (Misc Settings, "Bike Drift")
   - Algoritmo degli oggetti a fasce di distanza
-  - Due oggetti nuovi: sfera casuale e bolla scudo
+  - Tre oggetti nuovi: sfera casuale, bolla scudo e Boo
+  - Secondo oggetto di riserva, come in Mario Kart 8 Deluxe
+  - Un livello di derapata in piu': viola per i kart, arancione per le moto
 
 Online (server UGP Connection, solo versione europea PAL)
-  - 20 giri, eventi nebbia, ghiaccio e pioggia di oggetti
-  - Algoritmo degli oggetti a fasce di distanza
-  - Sfera casuale e bolla scudo, derapata ibrida e scelta inside/outside:
-    nuovi online e ancora da provare
+  - 20 giri, eventi casuali e algoritmo degli oggetti a fasce di distanza
+  - Oggetti nuovi, secondo oggetto, derapata ibrida e scelta inside/outside
+  - Le novita' di questa versione online sono ancora da provare
   - Nessun limite di durata: quando il primo arriva, gli altri hanno 5 minuti
   - La pioggia di oggetti online e' sperimentale: dopo un po' gli oggetti a terra
     possono non essere gli stessi per tutti
@@ -38,10 +40,12 @@ Cose da sapere
   - E' una beta: provata in Dolphin con la versione europea (PAL), online in due.
     Wii vera, altre regioni e schermo condiviso non sono stati provati.
   - La pioggia di comete non e' inclusa in questa versione.
-  - La bolla scudo non ha ancora un'animazione.
+  - L'evento Kamek e' stato tolto perche' instabile.
 
 Crediti
   Motore: Pulsar di MelgMKW (licenza MIT, vedi LICENSE.txt).
+  Parti del Boo (kart trasparente e collisioni) da mkw-item-expansion di mkwcat
+  (licenza MIT, vedi MKW-ITEM-EXPANSION-LICENSE.txt).
   Online communications credit to WiiLink WFC - https://wfc.wiilink.ca
   (vedi WIILINK-WFC-LICENSE.txt)
   Mario Kart Wii e' di Nintendo. Progetto amatoriale, non affiliato a Nintendo.

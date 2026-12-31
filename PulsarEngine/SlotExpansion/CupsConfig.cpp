@@ -146,7 +146,7 @@ void CupsConfig::ToggleCTs(bool enabled) {
 }
 
 void CupsConfig::SetLayout() {
-    CupsConfig::sInstance->isAlphabeticalLayout = Settings::Mgr::Get().GetSettingValue(Settings::SETTINGSTYPE_MENU, SETTINGMENU_RADIO_LAYOUT) == MENUSETTING_LAYOUT_ALPHABETICAL;
+    CupsConfig::sInstance->isAlphabeticalLayout = false; //Unhinged: only the original tracks, no layout option
 }
 Settings::Hook CTLayout(CupsConfig::SetLayout);
 

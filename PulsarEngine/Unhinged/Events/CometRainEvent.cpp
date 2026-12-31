@@ -1,5 +1,6 @@
 #include <kamek.hpp>
 #include <MarioKartWii/Archive/ArchiveMgr.hpp>
+#include <MarioKartWii/KMP/KMPManager.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <Unhinged/Events/Event.hpp>
@@ -50,15 +51,29 @@ static Move moves[COMETS * BALLS];
 
 class CometRainEvent : public Event {
 public:
-    CometRainEvent() : Event(EXTREME) {}
+    CometRainEvent() : Event(EXTREME, SMALL) {}
     const char* GetName() const override { return "Comete"; }
     const char* GetIconPane() const override { return "comet"; }
 protected:
-    bool IsEnabled() const { return cometFile != nullptr; }
+    //Asked before the race has loaded: the file is checked, not what was read from it
+    bool IsEnabled() const override {
+        return ArchiveMgr::sInstance->GetFile(ARCHIVE_HOLDER_COURSE, "comets.bin") != nullptr;
+    }
 };
 static CometRainEvent cometRain;
 
 float GetRedSkyStrength() { return cometRain.GetStrength(); }
+
+//Done before the game creates the objects of the track: without this event the comets are not created at all
+void PrepareComets() {
+    const KMP::GOBJSection* section = KMP::Manager::sInstance->gobjSection;
+    if(section == nullptr || ArchiveMgr::sInstance->GetFile(ARCHIVE_HOLDER_COURSE, "comets.bin") == nullptr) return;
+    const u16 presence = Mgr::IsInRace(cometRain) ? 63 : 0; //63 is what tools/add_comets.py writes
+    for(int i = 0; i < section->pointCount; ++i) {
+        GOBJ& object = *section->holdersArray[i]->raw;
+        if(static_cast<u16>(object.settings[4]) == COMET_MAGIC) object.presenceFlags = presence;
+    }
+}
 
 static float Fraction(u32 value) { return static_cast<float>(value >> 16) / 65536.0f; } //0 to 1
 

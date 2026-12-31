@@ -77,9 +77,7 @@ kmCall(0x8064c294, ExpWFCModeSel::InitOTTButton);
 void ExpWFCModeSel::OnActivatePatch() {
     register ExpWFCModeSel* page;
     asm(mr page, r29;);
-    register Pages::GlobeSearch* search;
-    asm(mr search, r30;);
-    const bool isHidden = search->searchType == 1 ? false : true; //make the button visible if continental was clicked
+    const bool isHidden = true; //Unhinged: no Online TT
     page->ottButton.isHidden = isHidden;
     page->ottButton.manipulator.inaccessible = isHidden;
     page->nextPage = PAGE_NONE;

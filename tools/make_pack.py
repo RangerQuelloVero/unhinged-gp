@@ -18,8 +18,10 @@ RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
 BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "event_comet.tpl": "ev_comet.tpl",
-          "event_ice.tpl": "ev_ice.tpl", "event_frenzy.tpl": "ev_frenzy.tpl"}
-ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
+          "event_ice.tpl": "ev_ice.tpl", "event_frenzy.tpl": "ev_frenzy.tpl",
+          "event_horde.tpl": "ev_horde.tpl", "event_tornado.tpl": "ev_torn.tpl"}
+ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl",
+         "boo.tpl": "fm_item_feather_2.tpl"}
 
 
 def bmg():
@@ -123,8 +125,10 @@ def add_event_layout(files):
     data = bytearray(add_picture(rename(data, b"ko_winner", b"ugp_event"), b"crown", b"comet", b"ev_comet.tpl"))
     data = bytearray(add_picture(bytes(data), b"comet", b"ice", b"ev_ice.tpl"))
     data = bytearray(add_picture(bytes(data), b"ice", b"frenzy", b"ev_frenzy.tpl"))
+    data = bytearray(add_picture(bytes(data), b"frenzy", b"horde", b"ev_horde.tpl"))
+    data = bytearray(add_picture(bytes(data), b"horde", b"tornado", b"ev_torn.tpl"))
     # all pictures the same size and in the same place: only one is shown at a time
-    for name in (b"chara", b"crown", b"comet", b"ice", b"frenzy"):
+    for name in (b"chara", b"crown", b"comet", b"ice", b"frenzy", b"horde", b"tornado"):
         pane = data.index(b"pic1", data.index(b"ugp_event_null"))
         while data[pane + 12:pane + 28].rstrip(b"\0") != name:
             pane = data.index(b"pic1", pane + 4)

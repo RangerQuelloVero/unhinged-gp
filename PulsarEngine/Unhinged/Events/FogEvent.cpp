@@ -4,6 +4,8 @@
 #include <MarioKartWii/UI/Page/RaceHUD/RaceHUD.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Events/CometRainEvent.hpp>
+#include <Unhinged/Events/TornadoEvent.hpp>
+#include <Unhinged/Events/BlizzardEvent.hpp>
 
 //Fog event: the road can barely be seen, the HUD disappears and the minimap only shows the local players.
 //The game's addresses are PAL, the names are in GameSource/symbols.txt
@@ -73,6 +75,10 @@ static const float FOG_END = 2200.0f;
 static const float RED_START = 2000.0f;
 static const float RED_END = 90000.0f;
 static const float RED_FAR_END = 2000000.0f;
+static const float GREY_START = 1500.0f; //light haze, the sky is all grey
+static const float GREY_END = 45000.0f;
+static const float SNOW_START = 500.0f; //white all around, the road ahead still readable
+static const float SNOW_END = 20000.0f;
 
 static GameFog* currentFog;
 
@@ -80,7 +86,9 @@ static GameFog* currentFog;
 static void ApplyEventFog(FogManager* self, u32 screen) {
     const float strength = Unhinged::Events::fogEvent.GetStrength();
     const float sky = Unhinged::Events::GetRedSkyStrength(); //comet rain, never together with the fog
-    eventFogOn = strength > 0.0f || sky > 0.0f;
+    const float storm = Unhinged::Events::GetTornadoStrength(); //never together with the other two
+    const float snow = Unhinged::Events::GetBlizzardStrength(); //never together with the other three
+    eventFogOn = strength > 0.0f || sky > 0.0f || storm > 0.0f || snow > 0.0f;
     eventHUDHidden = Unhinged::Events::fogEvent.IsActive();
     eventShadowsHidden = strength > 0.5f; //shadows have no fog either
 
@@ -96,15 +104,37 @@ static void ApplyEventFog(FogManager* self, u32 screen) {
     FogApply(self, screen);
     trackFog->enabled = wasEnabled;
 
+    if(snow > 0.0f && strength <= 0.0f) {
+        const float left = (1.0f - snow) * (1.0f - snow) * (1.0f - snow);
+        GameFog* white = self->manager->fogs[0];
+        currentFog = white;
+        white->type = 2; //linear
+        white->start = SNOW_START + (FOG_FAR_START - SNOW_START) * left;
+        white->end = SNOW_END + (RED_FAR_END - SNOW_END) * left;
+        white->color[0] = 0xD4;
+        white->color[1] = 0xDE;
+        white->color[2] = 0xEA;
+        white->color[3] = 0xFF;
+        return;
+    }
+
     //Most of the change happens far away, so slow down as the fog gets closer
-    const bool red = strength <= 0.0f;
-    const float inverse = 1.0f - (red ? sky : strength);
+    const bool grey = strength <= 0.0f && sky <= 0.0f;
+    const bool red = strength <= 0.0f && !grey;
+    const float inverse = 1.0f - (grey ? storm : red ? sky : strength);
     const float distance = inverse * inverse * inverse;
 
     GameFog* fog = self->manager->fogs[0];
     currentFog = fog;
     fog->type = 2; //linear
-    if(red) {
+    if(grey) {
+        fog->start = GREY_START + (FOG_FAR_START - GREY_START) * distance;
+        fog->end = GREY_END + (RED_FAR_END - GREY_END) * distance;
+        fog->color[0] = 0x78;
+        fog->color[1] = 0x7E;
+        fog->color[2] = 0x86;
+    }
+    else if(red) {
         //Thin and very long: the sky turns red while the road nearby keeps its colours
         fog->start = RED_START + (FOG_FAR_START - RED_START) * distance;
         fog->end = RED_END + (RED_FAR_END - RED_END) * distance;

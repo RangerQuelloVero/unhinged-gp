@@ -1,4 +1,5 @@
 
+#include <Unhinged/Events/CometRainEvent.hpp>
 #include <MarioKartWii/GlobalFunctions.hpp>
 #include <MarioKartWii/RKNet/RKNetController.hpp>
 #include <MarioKartWii/RKNet/RH1.hpp>
@@ -230,6 +231,7 @@ void XPFMgr::EvaluateXPFAndCreateObjs(ObjectsMgr* mgr, bool isMii) {
     if(system->IsContext(Pulsar::PULSAR_CT)) {
         system->lecodeMgr.xpfMgr.EvaluateConditions();
     }
+    Unhinged::Events::PrepareComets();
     mgr->CreateAllObjects(isMii);
 }
 kmCall(0x8082a7d4, XPFMgr::EvaluateXPFAndCreateObjs);

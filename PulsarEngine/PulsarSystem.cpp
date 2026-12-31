@@ -121,7 +121,7 @@ void System::UpdateContext() {
     bool isCT = true;
     bool isHAW = false;
     bool isKO = false;
-    bool isOTT = false;
+    const bool isOTT = false; //Unhinged: no Online TT, not even for who has it saved in the settings
     bool isMiiHeads = settings.GetSettingValue(Settings::SETTINGSTYPE_RACE, SETTINGRACE_RADIO_MII);
 
     const RKNet::Controller* controller = RKNet::Controller::sInstance;
@@ -139,7 +139,6 @@ void System::UpdateContext() {
         switch(controller->roomType) {
             case(RKNet::ROOMTYPE_VS_REGIONAL):
             case(RKNet::ROOMTYPE_JOINING_REGIONAL):
-                isOTT = netMgr.ownStatusData == true;
                 break;
             case(RKNet::ROOMTYPE_FROOM_HOST):
             case(RKNet::ROOMTYPE_FROOM_NONHOST):
@@ -147,22 +146,8 @@ void System::UpdateContext() {
                 newContext = netMgr.hostContext;
                 isHAW = newContext & (1 << PULSAR_HAW);
                 isKO = newContext & (1 << PULSAR_MODE_KO);
-                isOTT = newContext & (1 << PULSAR_MODE_OTT);
-                isMiiHeads = newContext & (1 << PULSAR_MIIHEADS);
-                if(isOTT) {
-                    isUMTs &= newContext & (1 << PULSAR_UMTS);
-                    isFeather &= newContext & (1 << PULSAR_FEATHER);
-                }
                 break;
             default: isCT = false;
-        }
-    }
-    else {
-        const u8 ottOffline = settings.GetSettingValue(Settings::SETTINGSTYPE_OTT, SETTINGOTT_OFFLINE);
-        isOTT = (mode == MODE_GRAND_PRIX || mode == MODE_VS_RACE) ? (ottOffline != OTTSETTING_OFFLINE_DISABLED) : false; //offlineOTT
-        if(isOTT) {
-            isFeather &= (ottOffline == OTTSETTING_OFFLINE_FEATHER);
-            isUMTs &= ~settings.GetSettingValue(Settings::SETTINGSTYPE_OTT, SETTINGOTT_ALLOWUMTS);
         }
     }
     this->netMgr.hostContext = newContext;

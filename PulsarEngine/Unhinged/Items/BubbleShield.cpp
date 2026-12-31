@@ -6,10 +6,14 @@
 #include <MarioKartWii/UI/Ctrl/CtrlRace/CtrlRaceBase.hpp>
 #include <UI/CtrlRaceBase/CustomCtrlRaceBase.hpp>
 #include <UI/UI.hpp>
+#include <Unhinged/Items/BubbleShield.hpp>
+#include <Unhinged/Items/Boo.hpp>
+#include <MarioKartWii/Item/ItemManager.hpp>
 #include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Modes.hpp>
 
-//Bubble Shield: for a few seconds no hit does anything, blue shell included.
+//Bubble Shield: for a few seconds no hit does anything, blue shell included. A sphere surrounds who has it.
+//During the item rain bubbles also fall on the road, and touching one gives the shield at once.
 //Online every console learns of the use and protects that player; hits are decided by the console which drives it
 
 namespace Unhinged {
@@ -20,20 +24,88 @@ static const int MAX_PLAYERS = 24;
 
 static u32 protectedUntil[MAX_PLAYERS]; //race frame
 
-static u32 FramesLeft(u8 playerId) {
+u32 ShieldFramesLeft(u8 playerId) {
     if(playerId >= MAX_PLAYERS) return 0;
     const u32 now = Raceinfo::sInstance->raceFrames;
     return protectedUntil[playerId] > now ? protectedUntil[playerId] - now : 0;
 }
 
 //volatile: otherwise it becomes a jump into memset, which the WiiCompiled translator does not see as a function
-static void Reset() { for(int i = 0; i < MAX_PLAYERS; ++i) static_cast<volatile u32&>(protectedUntil[i]) = 0; }
+static const int MAX_BUBBLES = 16; //on the road at once, the oldest makes way
+static const float FALL_SPEED = 15.0f; //per frame
+static const float REST_HEIGHT = 80.0f; //middle of a lying bubble, above the road
+static const float PICKUP_RADIUS = 90.0f;
+static const float SHIELD_RADIUS = 170.0f; //around a kart
+static const float TOUCH_DISTANCE = 180.0f;
+static const float TOUCH_HEIGHT = 400.0f;
+static const u32 LIFETIME = 20 * 60;
+static const u32 BLINK = 90; //frames before the end in which the shield flickers
+
+struct Bubble {
+    Vec3 position;
+    float rest;
+    u32 until; //race frame at which it goes away, 0 for none
+};
+static Bubble bubbles[MAX_BUBBLES];
+static u32 nextBubble;
+
+static void Reset() {
+    for(int i = 0; i < MAX_PLAYERS; ++i) static_cast<volatile u32&>(protectedUntil[i]) = 0;
+    for(int i = 0; i < MAX_BUBBLES; ++i) static_cast<volatile u32&>(bubbles[i].until) = 0;
+}
 static RaceLoadHook reset(Reset);
+
+void DropBubble(const Vec3& position, float ground) {
+    Bubble& bubble = bubbles[nextBubble++ % MAX_BUBBLES];
+    bubble.position = position;
+    bubble.rest = ground + REST_HEIGHT;
+    bubble.until = Raceinfo::sInstance->raceFrames + LIFETIME;
+}
+
+//Every console checks every kart: the bubbles fall in the same places on all of them
+static void UpdateBubbles() {
+    if(Item::Manager::sInstance == nullptr) return;
+    const u32 now = Raceinfo::sInstance->raceFrames;
+    const u32 playerCount = Racedata::sInstance->racesScenario.playerCount;
+    for(int i = 0; i < MAX_BUBBLES; ++i) {
+        Bubble& bubble = bubbles[i];
+        if(bubble.until <= now) continue;
+        if(bubble.position.y > bubble.rest) bubble.position.y -= FALL_SPEED;
+        for(u32 id = 0; id < playerCount && id < MAX_PLAYERS; ++id) {
+            const Vec3& kart = Item::Manager::sInstance->players[id].GetPosition();
+            const float x = kart.x - bubble.position.x;
+            const float y = kart.y - bubble.position.y;
+            const float z = kart.z - bubble.position.z;
+            if(x * x + z * z > TOUCH_DISTANCE * TOUCH_DISTANCE || y > TOUCH_HEIGHT || y < -TOUCH_HEIGHT) continue;
+            protectedUntil[id] = now + DURATION;
+            bubble.until = 0;
+            break;
+        }
+    }
+}
+static RaceFrameHook updateBubbles(UpdateBubbles);
+
+void DrawBubble(const float view[3][4], const Vec3& centre, float radius); //BubbleDraw.cpp
+
+void DrawBubbles(const float view[3][4]) {
+    const u32 now = Raceinfo::sInstance->raceFrames;
+    for(int i = 0; i < MAX_BUBBLES; ++i) {
+        if(bubbles[i].until > now) DrawBubble(view, bubbles[i].position, PICKUP_RADIUS);
+    }
+    const u32 playerCount = Racedata::sInstance->racesScenario.playerCount;
+    for(u32 id = 0; id < playerCount && id < MAX_PLAYERS; ++id) {
+        const u32 left = ShieldFramesLeft(id);
+        if(left == 0 || (left < BLINK && (left & 8) != 0)) continue;
+        Vec3 centre = Item::Manager::sInstance->players[id].GetPosition();
+        centre.y += 50.0f;
+        DrawBubble(view, centre, SHIELD_RADIUS);
+    }
+}
 
 class BubbleShield : public NewItem {
 public:
     //the icon takes the place of the mega thundercloud's, which this mod does not use
-    BubbleShield() : NewItem("megaTC", CAT_DEFENSE, 2, false) {}
+    BubbleShield() : NewItem(22, "megaTC", CAT_DEFENSE, 2, false) {}
 
     void OnUse(Item::Player& player) const override {
         if(player.id < MAX_PLAYERS) protectedUntil[player.id] = Raceinfo::sInstance->raceFrames + DURATION;
@@ -42,10 +114,13 @@ public:
 };
 static BubbleShield bubbleShield;
 
+//Shielded, or turned into a ghost by the Boo
+static bool IsProtected(u8 playerId) { return ShieldFramesLeft(playerId) > 0 || GhostFramesLeft(playerId) > 0; }
+
 //In front of Kart::Damage::SetDamage, which every hit goes through
 static bool SetDamageUnlessShielded(Kart::Damage* damage, DamageType newDamage, u32 r5, bool affectsMegas,
     DamageType* appliedDamage, u32 playerObjIdx, u32 r9) {
-    if(FramesLeft(damage->GetPlayerIdx()) > 0) return false;
+    if(IsProtected(damage->GetPlayerIdx())) return false;
     return damage->Kart::Damage::SetDamage(newDamage, r5, affectsMegas, appliedDamage, playerObjIdx, r9);
 }
 kmWritePointer(0x808b5014, SetDamageUnlessShielded); //vtable
@@ -55,7 +130,7 @@ kmCall(0x8058d6b8, SetDamageUnlessShielded);
 
 //Lightning shrinks before it damages, so it needs its own check
 static u32 ApplyLightningUnlessShielded(Kart::Movement* movement) {
-    if(FramesLeft(movement->GetPlayerIdx()) > 0) return 0; //as for karts which are immune
+    if(IsProtected(movement->GetPlayerIdx())) return 0; //as for karts which are immune
     return movement->ApplyLightning();
 }
 kmCall(0x80798790, ApplyLightningUnlessShielded);
@@ -75,7 +150,7 @@ public:
     }
     void OnUpdate() override {
         this->UpdatePausePosition();
-        const u32 seconds = (FramesLeft(this->GetPlayerId()) + 59) / 60;
+        const u32 seconds = (ShieldFramesLeft(this->GetPlayerId()) + 59) / 60;
 
         nw4r::lyt::Pane* textBox = this->layout.GetPaneByName("TextBox_00");
         textBox->trans.x = 22.0f;

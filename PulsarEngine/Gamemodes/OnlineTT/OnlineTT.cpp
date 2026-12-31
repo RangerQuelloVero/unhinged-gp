@@ -20,6 +20,7 @@
 #include <Network/PulSELECT.hpp>
 #include <Network/PacketExpansion.hpp>
 #include <Gamemodes/OnlineTT/OnlineTT.hpp>
+#include <Unhinged/Items/Boo.hpp>
 #include <Gamemodes/KO/KOMgr.hpp>
 #include <Settings/Settings.hpp>
 
@@ -28,6 +29,7 @@ namespace Pulsar {
 namespace OTT {
 void CondCollisions(Kart::Collision& collision, const Kart::Player& other) {
     if(System::sInstance->IsContext(PULSAR_MODE_OTT)) return;
+    if(Unhinged::Items::IsEitherGhost(collision.GetPlayerIdx(), other.GetPlayerIdx())) return; //Boo
     collision.CheckKartCollision(other);
 }
 kmCall(0x80596dc8, CondCollisions);

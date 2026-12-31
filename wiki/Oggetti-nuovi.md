@@ -18,7 +18,26 @@ Effetto casuale quando la usi. È nella categoria [Casuale](Oggetti.md). Codice:
 
 ## Bolla scudo (22)
 
-Per **7 secondi** nessun colpo ha effetto, Guscio Blu e Fulmine compresi. Con un solo giocatore sullo schermo compare il conto alla rovescia "SCUDO". Non ha ancora un'animazione; usa l'icona della mega nuvola fulmine. Codice: [`BubbleShield.cpp`](../PulsarEngine/Unhinged/Items/BubbleShield.cpp).
+Per **7 secondi** nessun colpo ha effetto, Guscio Blu e Fulmine compresi. Con un solo giocatore sullo schermo compare il conto alla rovescia "SCUDO". Chi è protetto ha attorno una sfera verde-ciano semitrasparente, che lampeggia prima di finire. La sfera è disegnata dal codice (provvisoria, senza modello 3D); l'oggetto usa l'icona della mega nuvola fulmine. Codice: [`BubbleShield.cpp`](../PulsarEngine/Unhinged/Items/BubbleShield.cpp) e [`BubbleDraw.cpp`](../PulsarEngine/Unhinged/Items/BubbleDraw.cpp).
+
+Durante la [pioggia di oggetti](Eventi.md#pioggia-di-oggetti-leggero) cadono anche delle bolle piccole: toccandone una lo scudo parte subito, senza perdere l'oggetto in mano. Da provare.
+
+## Boo (23)
+
+Sei un fantasma per **10 secondi se sei avanti, 8 a metà, 7 dietro** e rubi a un rivale **l'oggetto più adatto alla tua posizione**. Categoria difesa, quota 2.
+
+- Chi lo usa vede il proprio kart **semitrasparente**, come i fantasmi delle prove a tempo. Per gli altri è **invisibile**: niente kart, pilota, ombra, fumo, nome e icona sulla mappa.
+- Tutto lo attraversa: kart, oggetti in pista e lanciati, ostacoli della pista, fulmine e POW. I muri restano.
+- Cosa cerca dipende da dove sei (con 12 kart: avanti 1°-3°, metà 4°-8°, dietro 9°-12°). Se nessuno ha niente di adatto, non ruba quello che non ti spetta.
+  - **Avanti**, difesa: Triple Banane, Banana, Triple Verdi, Guscio Verde, Bolla scudo, Falsa Scatola, Guscio Rosso. Mai Bill, Fulmine, Stella, Funghi d'oro o tripli, Mega, Guscio Blu, Blooper, POW, Nuvola.
+  - **Metà**, un po' di tutto: Tripli Rossi, Mega, Triplo Fungo, Guscio Rosso, Stella. Mai Bill e Fulmine.
+  - **Dietro**, recupero e attacco: Bill, Fulmine, Fungo d'oro, Stella, Triplo Fungo, Mega.
+  - Un triplo con un solo pezzo rimasto vale come quello singolo.
+- L'oggetto rubato arriva nel riquadro dopo un secondo. Se nessuno ne ha uno, il Boo continua a cercare finché sei un fantasma (solo offline). Non si rubano quelli tenuti dietro al kart o il Fungo d'oro già attivato.
+- In schermo condiviso chi lo usa resta semitrasparente in tutti i riquadri.
+- Online ogni console sceglie con la stessa regola ma da quello che vede in quel momento: in rari casi le due possono non coincidere.
+
+Codice: [`Boo.cpp`](../PulsarEngine/Unhinged/Items/Boo.cpp) e [`BooGhost.cpp`](../PulsarEngine/Unhinged/Items/BooGhost.cpp). Il modo di disegnare il kart trasparente e di saltare le collisioni viene da mkw-item-expansion (versione MIT, copyright mkwcat: [licenza](../PulsarEngine/Unhinged/Items/MKW-ITEM-EXPANSION-LICENSE)).
 
 ## Aggiungere un oggetto
 

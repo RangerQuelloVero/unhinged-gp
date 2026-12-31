@@ -4,6 +4,7 @@
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Race/LapCount.hpp>
 
 namespace Unhinged {
 namespace Events {
@@ -16,7 +17,7 @@ Mgr::Planned Mgr::planned[Mgr::MAX_PLANNED];
 int Mgr::plannedCount = 0;
 bool Mgr::isPlanned = false;
 
-Event::Event(Intensity intensity) : next(first), intensity(intensity), active(false), strength(0.0f) {
+Event::Event(Intensity intensity, MemoryCost cost) : next(first), intensity(intensity), cost(cost), active(false), strength(0.0f) {
     first = this;
 }
 
@@ -37,102 +38,159 @@ void Mgr::OnRaceLoad() {
     }
 }
 
-//A random event of that intensity, not the previous one when there are others
-Event* Mgr::Pick(Intensity intensity, const Event* previous) {
-    int count = 0;
-    for(Event* event = Event::first; event != nullptr; event = event->next) {
-        if(event->intensity == intensity && event->IsEnabled() && event != previous) ++count;
+//A random event of that intensity, among those which happened less in this race, and if possible
+//not the same as the last of that intensity
+Event* Mgr::Pick(Intensity intensity) {
+    const Event* last = nullptr;
+    for(int i = 0; i < plannedCount; ++i) {
+        if(planned[i].event->intensity == intensity) last = planned[i].event;
     }
-    if(count == 0) return previous == nullptr ? static_cast<Event*>(nullptr) : Pick(intensity, nullptr);
 
-    int pick = NextRandom(count);
-    Event* event = Event::first;
-    while(event->intensity != intensity || !event->IsEnabled() || event == previous || pick-- > 0) event = event->next;
-    return event;
+    //Memory already taken by the events of this race, each kind once
+    int spent = 0;
+    for(int i = 0; i < plannedCount; ++i) {
+        int j = 0;
+        while(planned[j].event != planned[i].event) ++j;
+        if(j == i) spent += planned[i].event->cost;
+    }
+
+    Event* best = nullptr;
+    int bestScore = 0;
+    int ties = 0;
+    for(Event* event = Event::first; event != nullptr; event = event->next) {
+        if(event->intensity != intensity || !event->IsEnabled()) continue;
+        int score = event == last ? 1 : 0;
+        bool used = false;
+        for(int i = 0; i < plannedCount; ++i) if(planned[i].event == event) { score += 2; used = true; }
+        if(!used && spent + event->cost > MEMORY_BUDGET) continue; //does not fit
+        if(best == nullptr || score < bestScore) {
+            best = event;
+            bestScore = score;
+            ties = 1;
+        }
+        else if(score == bestScore && NextRandom(++ties) == 0) best = event;
+    }
+    return best;
 }
 
-//Done when the race starts: by then the number of laps is final
+//Can be done again at any time, it gives the same plan
 void Mgr::Plan() {
-    isPlanned = true;
+    plannedCount = 0;
     const RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
     //Online every console plans the same events, from the seed of the race
     if(!IsUnhingedRace(settings.gamemode)) return;
-    seed = GetRaceSeed();
+    //Scrambled, or close seeds would give similar races
+    seed = Hash(GetRaceSeed());
 
     //The first and the last lap never have events
-    const int laps = settings.lapCount - 2;
+    const int laps = Race::GetRaceLapCount(settings.lapCount) - 2;
 
-    //How many of each intensity
-    int extreme = MAX_EXTREME > 1 && NextRandom(2) == 0 ? MAX_EXTREME : 1;
-    int light = extreme > 1 ? MAX_LIGHT_WITH_TWO_EXTREME : MAX_LIGHT - NextRandom(2);
-    if(Pick(EXTREME, nullptr) == nullptr) extreme = 0;
-    if(Pick(LIGHT, nullptr) == nullptr) light = 0;
+    //How many events: short races have room for fewer
+    int count = MIN_EVENTS + NextRandom(MAX_EVENTS - MIN_EVENTS + 1);
+    const int room = (laps + BREAK_LAPS) / (EVENT_LAPS + BREAK_LAPS);
+    if(count > room) count = room;
+    //The rare packed race, only if it fits with its short breaks
+    const bool packed = NextRandom(RARE_ONE_IN) == 0 && laps >= RARE_EVENTS * EVENT_LAPS + RARE_EVENTS - 1;
+    if(packed) count = RARE_EVENTS;
+    if(count <= 0) return;
 
-    //Short races have room for fewer
-    int count = extreme + light;
-    while(count > 0 && count * EVENT_LAPS + (count - 1) * BREAK_LAPS > laps) {
-        if(light > 0) --light;
-        else --extreme;
-        --count;
+    //How many of them are extreme. With fewer events about half
+    int extreme = count >= MIN_EVENTS ? MIN_EXTREME + NextRandom(MAX_EXTREME - MIN_EXTREME + 1) : (count + 1) / 2;
+    bool hasExtreme = false;
+    bool hasLight = false;
+    for(Event* event = Event::first; event != nullptr; event = event->next) {
+        if(!event->IsEnabled()) continue;
+        if(event->intensity == EXTREME) hasExtreme = true;
+        else hasLight = true;
     }
-    if(count == 0) return;
+    if(!hasExtreme && !hasLight) return;
+    if(!hasExtreme) extreme = 0;
+    if(!hasLight) extreme = count;
 
-    //Random order
+    //Random order, without three extreme events in a row when there is a light one to put between them.
+    //In a packed race not even two, as the breaks are short
+    const int inARow = packed ? 2 : 3;
     Intensity order[MAX_PLANNED];
     for(int i = 0; i < count; ++i) order[i] = i < extreme ? EXTREME : LIGHT;
-    for(int i = count - 1; i > 0; --i) {
-        const int j = NextRandom(i + 1);
-        const Intensity swapped = order[i];
-        order[i] = order[j];
-        order[j] = swapped;
-    }
-
-    //The laps not taken by events and breaks are spread at random before and between them
-    int spare = laps - count * EVENT_LAPS - (count - 1) * BREAK_LAPS;
-    //Two extreme events in a row need a longer break. With a light one between them it is long enough already
-    int longBreakAt = count;
-    int extra = 0;
-    for(int i = 1; i < count; ++i) {
-        if(order[i] == EXTREME && order[i - 1] == EXTREME) {
-            longBreakAt = i;
-            extra = EXTREME_BREAK_LAPS - BREAK_LAPS;
+    bool tooMany = true;
+    for(int attempt = 0; attempt < 100 && tooMany; ++attempt) {
+        for(int i = count - 1; i > 0; --i) {
+            const int j = NextRandom(i + 1);
+            const Intensity swapped = order[i];
+            order[i] = order[j];
+            order[j] = swapped;
+        }
+        tooMany = false;
+        int run = 0;
+        for(int i = 0; i < count; ++i) {
+            run = order[i] == EXTREME ? run + 1 : 0;
+            if(run >= inARow) tooMany = true;
         }
     }
-    if(extra > spare) extra = spare; //short races
-    spare -= extra;
-    int delay[MAX_PLANNED];
-    for(int i = 0; i < count; ++i) {
-        const int value = NextRandom(spare + 1);
-        int j = i;
-        for(; j > 0 && delay[j - 1] > value; --j) delay[j] = delay[j - 1];
-        delay[j] = value;
+
+    //Laps without events: before each event and after the last one
+    int gap[MAX_PLANNED + 1];
+    const int shortest = packed ? 1 : BREAK_LAPS;
+    for(int i = 0; i <= count; ++i) gap[i] = i == 0 || i == count ? 0 : shortest;
+    int spare = laps - count * EVENT_LAPS - (count - 1) * shortest;
+
+    //With the most events the race is full and they would always start on the same laps:
+    //one break, never between two extreme events, is a lap shorter
+    if(count == MAX_EVENTS) {
+        int i;
+        do i = 1 + NextRandom(count - 1);
+        while(extreme < count && order[i] == EXTREME && order[i - 1] == EXTREME);
+        --gap[i];
+        ++spare;
     }
 
-    const Event* previous[INTENSITY_COUNT] = { nullptr, nullptr };
-    int extremeFirstLap = 0;
-    for(int i = 0; i < count; ++i) {
-        const int firstLap = 2 + delay[i] + i * (EVENT_LAPS + BREAK_LAPS) + (i >= longBreakAt ? extra : 0);
-        Intensity intensity = order[i];
-        if(intensity == EXTREME) {
-            //A first extreme event which starts late is the only one: the next becomes a light one
-            if(extremeFirstLap == 0) extremeFirstLap = firstLap;
-            else if(extremeFirstLap >= SECOND_EXTREME_BEFORE_LAP) intensity = LIGHT;
+    //The spare laps go one at a time to a random stretch which is not too long yet
+    while(spare > 0) {
+        int left[MAX_PLANNED + 1];
+        int total = 0;
+        for(int i = 0; i <= count; ++i) {
+            const int longest = i == 0 ? MAX_LEAD_LAPS : (i == count ? MAX_TAIL_LAPS : MAX_BREAK_LAPS);
+            left[i] = gap[i] < longest ? longest - gap[i] : 0;
+            total += left[i];
         }
-
-        Event* event = Pick(intensity, previous[intensity]);
-        if(event == nullptr) continue;
-        previous[intensity] = event;
-        planned[plannedCount].firstLap = firstLap;
-        planned[plannedCount].lastLap = firstLap + EVENT_LAPS - 1;
-        planned[plannedCount].event = event;
-        ++plannedCount;
+        if(total == 0) break; //long races
+        int pick = NextRandom(total);
+        int i = 0;
+        while(pick >= left[i]) pick -= left[i++];
+        ++gap[i];
+        --spare;
     }
+
+    int lap = 2;
+    for(int i = 0; i < count; ++i) {
+        lap += gap[i];
+        Event* event = Pick(order[i]);
+        if(event != nullptr) {
+            planned[plannedCount].firstLap = lap;
+            planned[plannedCount].lastLap = lap + EVENT_LAPS - 1;
+            planned[plannedCount].event = event;
+            ++plannedCount;
+        }
+        lap += EVENT_LAPS;
+    }
+}
+
+bool Mgr::IsInRace(const Event& wanted) {
+    //An event forced by the development window before the race also needs its things
+    const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
+    if(Dev::IsAllowed(mode) && Get(Dev::state.forcedEvent) == &wanted) return true;
+    Plan();
+    for(int i = 0; i < plannedCount; ++i) if(planned[i].event == &wanted) return true;
+    return false;
 }
 
 void Mgr::OnRaceFrame() {
     const Raceinfo* raceinfo = Raceinfo::sInstance;
     const bool racing = raceinfo->stage == RACESTAGE_RACE;
-    if(racing && !isPlanned) Plan();
+    if(racing && !isPlanned) {
+        Plan();
+        isPlanned = true;
+    }
     const int lap = racing ? raceinfo->players[raceinfo->playerIdInEachPosition[0]]->currentLap : 0;
 
     //The development window can replace the plan with one event, or with none
@@ -158,6 +216,7 @@ const Event* Mgr::GetActive() {
 }
 
 const Event* Mgr::Get(int index) {
+    if(index < 0) return nullptr;
     const Event* event = Event::first;
     while(event != nullptr && index-- > 0) event = event->next;
     return event;

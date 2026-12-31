@@ -10,18 +10,32 @@ namespace Events {
 
 //Will become in-game settings
 static const int EVENT_LAPS = 2;
-static const int BREAK_LAPS = 2; //laps without events between two of them, at least
-static const int EXTREME_BREAK_LAPS = 6; //same between two extreme events
-static const int MAX_EXTREME = 2; //per race
-static const int SECOND_EXTREME_BEFORE_LAP = 7; //there is a second one only if the first starts before this lap
-static const int MAX_LIGHT = 3; //per race, with one extreme event
-static const int MAX_LIGHT_WITH_TWO_EXTREME = 1;
+static const int BREAK_LAPS = 2; //laps without events between two of them, as a rule
+static const int MIN_EVENTS = 4; //per race, short races have fewer
+static const int MAX_EVENTS = 5; //as a rule...
+static const int RARE_EVENTS = 6; //...but once in a while the race is packed, with 1 lap breaks
+static const int RARE_ONE_IN = 20; //races
+static const int MIN_EXTREME = 2; //of those, the extreme ones: the others are light
+static const int MAX_EXTREME = 3;
+//What the events of one race can cost in memory, adding up each kind once
+static const int MEMORY_BUDGET = 2;
+//Longest stretches without events: before the first one, between two, after the last one
+static const int MAX_LEAD_LAPS = 2;
+static const int MAX_BREAK_LAPS = 4;
+static const int MAX_TAIL_LAPS = 3;
 
 //How much an event changes the race
 enum Intensity {
     LIGHT, //the race goes on as usual, with something more to deal with
     EXTREME, //changes how you have to drive
     INTENSITY_COUNT
+};
+
+//What has to be loaded for an event, which counts towards MEMORY_BUDGET
+enum MemoryCost {
+    FREE, //only code: it can be in every race
+    SMALL, //a few objects
+    HEAVY //a model for every racer
 };
 
 class Event {
@@ -33,12 +47,13 @@ public:
     virtual const char* GetName() const = 0; //shown by the development window, plain ASCII
 
 protected:
-    explicit Event(Intensity intensity);
+    explicit Event(Intensity intensity, MemoryCost cost = FREE);
     virtual bool IsEnabled() const { return true; }
 
 private:
     Event* next;
     const Intensity intensity;
+    const MemoryCost cost;
     bool active;
     float strength;
     static Event* first;
@@ -49,13 +64,16 @@ class Mgr {
 public:
     static void OnRaceLoad(); //forgets the events of the previous race
     static void OnRaceFrame();
+    //True if the race being loaded will have this event, so only what is needed gets loaded.
+    //The plan depends only on the race, so it can be made before the race starts
+    static bool IsInRace(const Event& wanted);
     static const Event* GetActive(); //nullptr when no event is going on
     static const Event* Get(int index); //every event of the mod, nullptr past the last
 
 private:
     static void Plan();
-    static Event* Pick(Intensity intensity, const Event* previous);
-    static const int MAX_PLANNED = MAX_EXTREME + MAX_LIGHT;
+    static Event* Pick(Intensity intensity);
+    static const int MAX_PLANNED = RARE_EVENTS;
     struct Planned {
         int firstLap; //starts when 1st begins this lap...
         int lastLap; //...and ends when 1st completes this one

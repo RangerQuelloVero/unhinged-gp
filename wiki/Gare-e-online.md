@@ -33,7 +33,7 @@ Dalla 0.1.1 il pacchetto contiene anche il codice per PC (`UnhingedGP/Binaries-P
 
 ## Obiettivo
 
-24 giocatori online: **da fare**.
+24 giocatori online: **da fare**. Quando ci saranno andrà adattato anche il KO di Pulsar, fatto per 12 piloti.
 
 ## Livelli di derapata
 

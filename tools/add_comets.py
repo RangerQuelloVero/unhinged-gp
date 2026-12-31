@@ -1,12 +1,21 @@
-"""Adds the comets of the comet rain event to the original tracks.
+"""Adds to the original tracks what the comet rain, Kamek and Goomba horde events need.
 
 A comet is Grumble Volcano's fireball (VolcanoBall1): the game flies it along a route, crashes it and
 leaves fire on the road. Here every track gets some, falling on the road at fixed places (the same on every
 console); the code decides when they are thrown and moves each throw to a random point of the road (PulsarEngine/Unhinged/Events/CometRainEvent.cpp).
+Each track also gets the Goomba of the Kamek event, taken from GCN Mario Circuit (KamekEvent.cpp).
+The horde is made of the game's own Goombas, also from GCN Mario Circuit, walking across the road in
+groups; the code shows them only during the event (GoombaHordeEvent.cpp).
 The files come from the user's own copy of the game and are never part of the repository.
 """
 import math, random, shutil, struct, subprocess, tempfile, zlib
 from pathlib import Path
+
+from make_koopa import make_koopa
+
+# An edited Goomba (model, bones, animations) put here is used in place of the game's one; not committed
+GOOMBA = Path(__file__).resolve().parent.parent / "local" / "ugp_goomba.brres"
+KOOPA = GOOMBA.with_name("ugp_koopa.brres")  # same, for the Koopa made by make_koopa.py
 
 WSZST = str(Path(__file__).resolve().parent.parent / "PulsarPackCreator" / "Resources" / "wszst.exe")
 
@@ -21,6 +30,96 @@ ROUTE_POINTS = 24
 ROAD_POINTS = 128           # listed in comets.bin, the code throws each comet at a random one of them
 JITTER = 0.15               # how far a comet can move from its even place, as a part of the gap between two
 LONGEST_STEP = 12000.0      # two road points farther apart than this are a cannon or a jump, not road
+
+GOOMBA_ID = 401             # the game's Goomba object (Kuribo)
+HORDE_MAGIC = 0x60BA        # setting 8: tells the code which Goombas are of the horde
+# 0 groups: the horde is off, the game hangs loading the next race when the tracks have its Goombas.
+# With 8 it is back (the code takes at most 32 Goombas)
+HORDE_GROUPS, GROUP_SIZE = 0, 4
+GROUP_STEP = 450.0          # along the road, between two Goombas of a group
+CROSSING = 0.7              # of the half width of the road, how far from the middle they walk
+LONGEST_CROSSING = 1200.0   # same, at most
+# KCL types a Goomba can stand on: road, off road, boost, ramps, jump pad, item road, sticky and moving road
+FLOORS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0x13, 0x15, 0x16, 0x17, 0x1D}
+CELL = 2000.0               # size of the squares the floor triangles are sorted in
+
+
+def read_floor(path):
+    """The floor triangles of course.kcl, sorted in squares of the map."""
+    data = path.read_bytes()
+    positions, normals, prisms, octree = struct.unpack_from(">4I", data)
+    prisms += 0x10
+    vector = lambda base, i: struct.unpack_from(">3f", data, base + 12 * i)
+    cross = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+    cells = {}
+    for offset in range(prisms, octree - 15, 16):
+        length, position, face, na, nb, nc, flag = struct.unpack_from(">f6H", data, offset)
+        if flag & 0x1F not in FLOORS:
+            continue
+        up, third = vector(normals, face), vector(normals, nc)
+        if up[1] < 0.5:
+            continue
+        first = vector(positions, position)
+        corners = [first]
+        for edge in (cross(vector(normals, nb), up), cross(vector(normals, na), up)):
+            along = dot(edge, third)
+            if abs(along) < 1e-6:
+                break
+            corners.append(tuple(p + e * length / along for p, e in zip(first, edge)))
+        if len(corners) < 3:
+            continue
+        xs, zs = [c[0] for c in corners], [c[2] for c in corners]
+        for i in range(int(min(xs) // CELL), int(max(xs) // CELL) + 1):
+            for j in range(int(min(zs) // CELL), int(max(zs) // CELL) + 1):
+                cells.setdefault((i, j), []).append(corners)
+    return cells
+
+
+def ground(floor, x, y, z):
+    """Height of the highest floor under (x, z) not far from y, None if there is none."""
+    best = None
+    for a, b, c in floor.get((int(x // CELL), int(z // CELL)), ()):
+        area = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if not area:
+            continue
+        u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / area
+        v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / area
+        if min(u, v, 1 - u - v) < -0.001:
+            continue
+        height = u * a[1] + v * b[1] + (1 - u - v) * c[1]
+        if y - 800 <= height <= y + 300 and (best is None or height > best):
+            best = height
+    return best
+
+
+def horde(road, floor, dice):
+    """Routes of the horde: each goes from one side of the road to the other, on the ground."""
+    lap = sum(s for s in (math.dist(a[:3], b[:3]) for a, b in zip(road, road[1:] + road[:1])) if s <= LONGEST_STEP)
+    routes = []
+    for group in range(HORDE_GROUPS):
+        center = (group + 0.5 + dice.uniform(-JITTER, JITTER)) / HORDE_GROUPS
+        for member in range(GROUP_SIZE):
+            spot = center + (member - (GROUP_SIZE - 1) / 2) * GROUP_STEP / lap
+            behind, (x, y, z, width), ahead = places(road, [spot - 100 / lap, spot, spot + 100 / lap])
+            dx, dz = ahead[0] - behind[0], ahead[2] - behind[2]
+            size = math.hypot(dx, dz)
+            if not size:
+                continue
+            side = 1 if member % 2 else -1          # they walk in opposite directions
+            half = min(width * 50 * CROSSING, LONGEST_CROSSING)
+            for part in (1.0, 0.6, 0.3):            # narrower where the road ends before
+                points = []
+                for t in (-side, 0, side):
+                    px, pz = x - dz / size * half * part * t, z + dx / size * half * part * t
+                    height = ground(floor, px, y, pz)
+                    if height is None:
+                        break
+                    points.append((px, height, pz))
+                if len(points) == 3:
+                    routes.append(points)
+                    break
+    return routes
 
 
 def read_kmp(path):
@@ -117,8 +216,22 @@ def add_to_kmp(path, seed):
                             SPEED, 0, INTERVAL, FIRE, MAGIC, COMETS, comet, 0, 63)
         total += len(route)
 
-    struct.pack_into(">2H", poti, 4, routes + COMETS, total)
-    struct.pack_into(">H", gobj, 4, objects + COMETS)
+    goombas = horde(main_loop(kmp), read_floor(path.with_name("course.kcl")), dice)
+    for number, route in enumerate(goombas):
+        # Not smooth, back and forth
+        poti += struct.pack(">H2B", len(route), 0, 1)
+        for position in route:
+            poti += struct.pack(">3f2H", *position, 15, 0)
+        yaw = math.degrees(math.atan2(route[-1][0] - route[0][0], route[-1][2] - route[0][2])) + 90
+        # Settings as GCN Mario Circuit's: frames to come back, speed, animation speed
+        gobj += struct.pack(">2H9fH8HH", GOOMBA_ID, 0, *route[0], 0, yaw, 0, 1, 1, 1, routes + COMETS + number,
+                            600, 40, 120, 0, 0, 0, number, HORDE_MAGIC, 63)
+        total += len(route)
+    if goombas:                             # without the file the event is never picked
+        path.with_name("ugp_horde.bin").write_bytes(struct.pack(">I", len(goombas)))
+
+    struct.pack_into(">2H", poti, 4, routes + COMETS + len(goombas), total)
+    struct.pack_into(">H", gobj, 4, objects + COMETS + len(goombas))
     write_kmp(path, head, sections)
 
     # For the code: where each comet falls as written above, then points evenly spaced along a lap
@@ -136,7 +249,7 @@ FILES = [name + split for name in [t + "_course" for t in TRACKS] + ["old_" + t 
 
 
 def add_comets(courses, out):
-    """courses is the Race/Course folder of the game, out gets a copy of every track with comets."""
+    """courses is the Race/Course folder of the game, out gets a copy of every track with comets and the Goombas."""
     courses, out = Path(courses), Path(out)
     tracks = [courses / (name + ".szs") for name in FILES]
     missing = [track.name for track in tracks if not track.is_file()]
@@ -151,11 +264,22 @@ def add_comets(courses, out):
         temp = Path(temp)
         volcano = temp / "volcano"
         run("extract", courses / "volcano_course.szs", "--dest", volcano)
+        circuit = temp / "circuit"
+        run("extract", courses / "old_mario_gc.szs", "--dest", circuit)
+        goomba = GOOMBA if GOOMBA.is_file() else circuit / "kuribo.brres"
+        award = temp / "award"
+        run("extract", courses.parent.parent / "Demo" / "Award.szs", "--dest", award)
+        koopa = KOOPA.read_bytes() if KOOPA.is_file() else make_koopa((award / "nk.brres").read_bytes())
         for track in tracks:
             files = temp / "track"
             shutil.rmtree(files, ignore_errors=True)
             run("extract", track, "--dest", files)
             shutil.copy(volcano / "VolcanoBall1.brres", files)
+            shutil.copy(goomba, files / "ugp_goomba.brres")
+            (files / "ugp_koopa.brres").write_bytes(koopa)
+            # The horde's Goombas, the game's object with its animation sounds
+            shutil.copy(circuit / "kuribo.brres", files / "kuribo.brres")
+            shutil.copytree(circuit / "brasd" / "kuribo", files / "brasd" / "kuribo", dirs_exist_ok=True)
             shutil.copytree(volcano / "effect" / "VolcanoBall1", files / "effect" / "VolcanoBall1",
                             dirs_exist_ok=True)
             add_to_kmp(files / "course.kmp", zlib.crc32(track.stem.removesuffix("_d").encode()))

@@ -141,6 +141,7 @@ public:
     void EndTrick(); //8057f7a8
     void ActivateZipperBoost(); //8057f96c
     void TryStartJumpPad(); //8057fd18
+    void calcPow(); //805810a8
     u32 ApplyLightning(); //80580438 returns 0 if it did nothing
     void ApplyLightningEffect(int frames, int unk0, int unk1); //80580778
     void UpdateScale(); //8058160c

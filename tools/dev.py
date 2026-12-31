@@ -10,6 +10,7 @@ orders in it: force an event, move one lap, try the item roulette from any dista
     python tools/dev.py lap 1 | -1       move the player one lap forward or back
     python tools/dev.py last             bring everyone to the last lap
     python tools/dev.py item 7           give the player an item
+    python tools/dev.py log              only reads: records memory, laps and events in out/logs until Ctrl+C
 
 Online tests, with the code built by "build.ps1 -OnlineTest" in every game of the room:
     python tools/dev.py all event 2      the same order to every running game, Dolphin or WiiCompiled
@@ -20,19 +21,20 @@ from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOLPHIN = Path.home() / "FKW-PC/Dolphin/Dolphin-x64/Dolphin.exe"
+DOLPHIN = Path.home() / "UGP-PC/Dolphin/Dolphin-x64/Dolphin.exe"
 USER = ROOT.parent / "dolphin-user"
 PRESET = ROOT / "out" / "unhinged-gp.json"
 
 MAGIC = b"UGP-DEVMODE-v1\0\0"
-SIZE = 0x60 + 8 * 16
+SIZE = 0x60 + 8 * 16 + 16  # the last 16 bytes are the memory figures
+CHUNK = 0x400000  # memory read at once while looking for the block
 FORMAT = ">16sIiiIIiIiiiiI7II"  # up to the names of the events, at 0x60
 PLANNED, NO_EVENT, REAL_GAP, FIRST_PLACE = -1, 8, -1, -2
 SHIFT_LAP, LAST_LAP, GIVE_ITEM = 1, 2, 3
 ITEMS = {0: "Guscio verde", 1: "Guscio rosso", 2: "Banana", 3: "Cubo falso", 4: "Fungo", 5: "Triplo fungo",
          6: "Bob-omba", 7: "Guscio blu", 8: "Fulmine", 9: "Stella", 10: "Fungo d'oro", 11: "Megafungo",
          12: "Calamako", 13: "Blocco POW", 14: "Nuvola", 15: "Pallottolo", 16: "3 gusci verdi",
-         17: "3 gusci rossi", 18: "3 banane", 21: "Sfera casuale", 22: "Bolla scudo"}
+         17: "3 gusci rossi", 18: "3 banane", 21: "Sfera casuale", 22: "Bolla scudo", 23: "Boo"}
 LABELS = ["difesa", "attacco leggero", "velocità leggera", "attacco medio", "velocità media",
           "attacco devastante", "velocità devastante"]
 GAPS = [(REAL_GAP, "Reale"), (FIRST_PLACE, "Sono 1°"), (0, "0"), (15, "0,15"), (35, "0,35"), (65, "0,65"),
@@ -64,6 +66,17 @@ def processes(*names):
     return [int(row[1]) for row in rows if len(row) > 1 and row[0].lstrip('"') in names]
 
 
+def search(handle, base, size):
+    """Addresses of MAGIC in a region, read a piece at a time: copying a whole one can take hundreds of MB."""
+    reader = Game(handle, base)
+    for start in range(0, size, CHUNK):
+        data = reader.read(base + start, min(CHUNK + len(MAGIC) - 1, size - start))  # also a block across two
+        at = data.find(MAGIC) if data else -1
+        while 0 <= at < CHUNK:
+            yield base + start + at
+            at = data.find(MAGIC, at + 16)
+
+
 def blocks(pid):
     """Every copy of the block in one process."""
     handle = kernel32.OpenProcess(0x0400 | 0x0008 | 0x0010 | 0x0020, False, pid)
@@ -74,11 +87,7 @@ def blocks(pid):
         base = region.base or 0
         # the emulated memory is made of large blocks
         if region.state == 0x1000 and not region.protect & 0x101 and 0x1000000 <= region.size <= 0x20000000:
-            data = Game(handle, base).read(base, region.size)
-            at = data.find(MAGIC) if data else -1
-            while at >= 0:
-                found.append(Game(handle, base + at))
-                at = data.find(MAGIC, at + 16)
+            found += [Game(handle, at) for at in search(handle, base, region.size)]
         address = base + region.size
         if address >= 0x7FFFFFFF0000:
             break
@@ -120,7 +129,8 @@ class Game:
         v = struct.unpack_from(FORMAT, data)
         names = [data[0x60 + 16 * i:0x70 + 16 * i].split(b"\0")[0].decode("ascii", "replace")
                  for i in range(min(v[20], 8))]
-        return {"beat": v[1], "event": v[2], "gap_order": v[3], "number": v[4], "done": v[7], "lap": v[8],
+        memory = struct.unpack_from(">4I", data, 0xE0)
+        return {"memory": memory, "beat": v[1], "event": v[2], "gap_order": v[3], "number": v[4], "done": v[7], "lap": v[8],
                 "position": v[9], "gap": v[10], "active": v[11], "boxes": v[12], "chances": v[13:20],
                 "names": names}
 
@@ -141,6 +151,7 @@ def find():
     for pid in processes("Dolphin.exe", *PC_GAMES):
         game = live(blocks(pid))
         if game:
+            game.pid = pid
             return game
     return None
 
@@ -208,8 +219,92 @@ def compare(first, second):
               f"{sum(g <= 100 for g in gaps)} within 100 units, largest difference {max(gaps, default=0)}")
 
 
+def dialogs(pid):
+    """Titles and texts of the message boxes a process is showing, such as Dolphin's warnings."""
+    user32 = ctypes.WinDLL("user32")
+    callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    found = []
+
+    def text(window, function=user32.GetWindowTextW):
+        buffer = ctypes.create_unicode_buffer(1024)
+        function(window, buffer, 1024)
+        return buffer.value
+
+    def child(window, _):
+        if text(window):
+            found.append(text(window))
+        return True
+
+    def top(window, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(window, ctypes.byref(owner))
+        # message boxes are the windows which have an owner
+        if owner.value == pid and user32.IsWindowVisible(window) and user32.GetWindow(window, 4):
+            found.append("[" + text(window) + "]")
+            user32.EnumChildWindows(window, callback(child), 0)
+        return True
+
+    user32.EnumWindows(callback(top), 0)
+    return " | ".join(found)
+
+
+def record():
+    """Writes what happens to the running games, to look at after a crash. Never writes into a game."""
+    folder = ROOT / "out" / "logs"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / time.strftime("dev-%Y%m%d-%H%M%S.log")
+    print(path, flush=True)
+    games, searched = {}, {}
+    with path.open("a", encoding="utf-8", buffering=1) as log:
+        def line(pid, text):
+            log.write(time.strftime("%H:%M:%S ") + f"[{pid}] {text}\n")
+
+        while True:
+            now = time.monotonic()
+            for pid in processes("Dolphin.exe", *PC_GAMES):
+                # looking for the block reads the whole process: not too often
+                if pid in games or now - searched.get(pid, -100) < 15:
+                    continue
+                searched[pid] = now
+                game = live(blocks(pid))
+                if game:
+                    game.pid = pid
+                    games[pid] = {"game": game, "handle": kernel32.OpenProcess(0x1000, False, pid),
+                                  "last": None, "beat": None, "moved": now, "written": 0.0, "box": ""}
+                    line(pid, "collegato al gioco")
+            for pid, seen in list(games.items()):
+                code = wintypes.DWORD()
+                if kernel32.GetExitCodeProcess(seen["handle"], ctypes.byref(code)) and code.value != 259:  # running
+                    line(pid, f"il gioco si è chiuso, codice di uscita {code.value:#x}")
+                    del games[pid]
+                    continue
+                shown = dialogs(pid)
+                if shown != seen["box"]:
+                    seen["box"] = shown
+                    line(pid, f"avviso a schermo: {shown}" if shown else "avviso chiuso")
+                state, now = seen["game"].state(), time.monotonic()
+                if not state:
+                    continue
+                if state["beat"] != seen["beat"]:
+                    if seen["beat"] is not None and now - seen["moved"] > 5:
+                        line(pid, f"il gioco riprende dopo {now - seen['moved']:.0f} s fermo")
+                    seen["beat"], seen["moved"] = state["beat"], now
+                event = state["names"][state["active"]] if 0 <= state["active"] < len(state["names"]) else "nessuno"
+                free1, free2, lowest1, lowest2 = state["memory"]
+                key = (state["lap"], event, state["event"], free1 // 65536, free2 // 65536)
+                if key != seen["last"] or (now - seen["written"] > 10 and now - seen["moved"] < 1):
+                    seen["last"], seen["written"] = key, now
+                    line(pid, f"giro {state['lap']} pos {state['position']} evento {event} forzato {state['event']}"
+                              f" MEM1 {free1 // 1024} KB (min {lowest1 // 1024})"
+                              f" MEM2 {free2 // 1024} KB (min {lowest2 // 1024})")
+            time.sleep(0.5)
+
+
 def launch():
-    subprocess.Popen([str(DOLPHIN), "-u", str(USER), "-e", str(PRESET)])
+    # Dolphin's own log, in dolphin-user/Logs: it keeps the text of its warnings (invalid read, and so on)
+    logs = ["Options.WriteToFile", "Logs.MASTER", "Logs.COMMON", "Logs.OSREPORT", "Logs.OSREPORT_HLE", "Logs.PowerPC"]
+    settings = [part for name in logs for part in ("-C", f"Logger.{name}=True")]
+    subprocess.Popen([str(DOLPHIN), "-u", str(USER), *settings, "-e", str(PRESET)])
 
 
 def window():
@@ -220,9 +315,10 @@ def window():
     root.title("Unhinged GP - sviluppo")
     root.attributes("-topmost", True)
     root.resizable(False, False)
-    current = {"game": None, "names": None, "searched": 0.0, "beat": None, "moved": 0.0}
+    current = {"game": None, "pid": None, "names": None, "searched": 0.0, "beat": None, "moved": 0.0}
     status = tk.StringVar(value="In attesa del gioco…")
     chances = tk.StringVar(value="Prendi un cubo per vedere le probabilità")
+    memory = tk.StringVar(value="Entra in una gara")
     event = tk.IntVar(value=PLANNED)
     gap = tk.IntVar(value=REAL_GAP)
 
@@ -237,6 +333,7 @@ def window():
 
     ttk.Label(root, textvariable=status, padding=8, font=("Segoe UI", 10, "bold")).pack(anchor="w")
     ttk.Button(root, text="Avvia il gioco", command=launch).pack(anchor="w", padx=8)
+    ttk.Label(section("Memoria libera del gioco"), textvariable=memory, justify="left").pack(anchor="w")
     events = section("Evento")
 
     def event_buttons(names):
@@ -280,7 +377,12 @@ def window():
             current["searched"] = now
             game = current["game"] = find()
             state = game.state() if game else None
-            if state:  # the buttons keep what was chosen, also after a restart of the game
+            if state:
+                # a game opened again starts with the normal events and the real distance
+                if current["pid"] not in (None, game.pid):
+                    event.set(PLANNED)
+                    gap.set(REAL_GAP)
+                current["pid"] = game.pid
                 game.force_event(event.get())
                 game.force_gap(gap.get())
         if not state:
@@ -295,6 +397,10 @@ def window():
                            f" · evento: {active}")
             else:
                 status.set("Collegato: entra in una gara VS o Gran Premio")
+            free1, free2, lowest1, lowest2 = state["memory"]
+            if 0 < lowest1 <= free1:  # zero or nonsense: not measured yet, or a game built without it
+                memory.set(f"MEM1: {free1 // 1024:,} KB (minimo della gara {lowest1 // 1024:,})\n"
+                           f"MEM2: {free2 // 1024:,} KB (minimo della gara {lowest2 // 1024:,})".replace(",", "."))
             if state["boxes"]:
                 chances.set("Ultimo cubo:\n" + "\n".join(
                     f"  {label}: {value / 10:.0f}%" for label, value in zip(LABELS, state["chances"]) if value))
@@ -307,6 +413,8 @@ def window():
 def main():
     if len(sys.argv) == 1:
         return window()
+    if sys.argv[1] == "log":
+        return record()
     if sys.argv[1] == "compare":
         return compare(*sys.argv[2:4])
     everyone = sys.argv[1] == "all"

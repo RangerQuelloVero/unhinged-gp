@@ -64,3 +64,4 @@ PulsarPackCreator/Executable/Pulsar Pack Creator.dll.config
 license.dat
 /out
 __pycache__/
+/local
