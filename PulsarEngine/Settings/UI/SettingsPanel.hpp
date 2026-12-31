@@ -42,6 +42,12 @@ public:
     UIControl* CreateControl(u32 id) override; //0x88
     void SetButtonHandlers(PushButton& pushButton) override; //80853aac 0x8C
     void OnBackPress(u32 hudSlotId);
+    //Unhinged: the filter grid changes the settings held by this page, which saves them
+    bool IsFiltered(int button) const;
+    void ToggleFilter(int button);
+    void SaveFrom(Pages::MenuInteractable& page, PushButton& button); //the grid's save button
+    int PeekSheet(s32 direction) { return this->GetNextSheetIdx(direction); }
+    void ShowSheet(int idx) { this->sheetIdx = idx; this->catIdx = idx; this->bmgOffset = 0; } //a Pulsar page
 
 private:
     void UpdateText();
@@ -58,6 +64,7 @@ private:
 
     void OnTextChange(TextUpDownValueControl::TextControl& text, u32 optionId);
     void LoadPrevMenuAndSaveSettings(PushButton& button);
+    bool IsPageShown(int idx) const;
     int GetNextSheetIdx(s32 direction); //1 for right, -1 for left
     int GetNextBMGOffset(s32 direction);
     u32 GetTextId(const TextUpDownValueControl::TextControl& text) const {

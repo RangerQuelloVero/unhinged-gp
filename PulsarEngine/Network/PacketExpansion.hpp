@@ -32,6 +32,16 @@ struct PulPlayerData { //SELECT struct
 size_assert(PulPlayerData, 0x8);
 
 
+//Unhinged: where a road shell was thrown from, so that every console moves it the same way
+struct PulShellThrow {
+    u16 race; //of which race it is, the buffers keep the old ones
+    u8 serial; //0 none, then it changes at every throw
+    u8 kind;
+    u16 target; //point of the CPU route it goes to first
+    u16 padding;
+    float x, y, z;
+};
+
 struct PulRH1 : public RKNet::RACEHEADER1Packet {
 
     //Pulsar data
@@ -48,6 +58,8 @@ struct PulRH1 : public RKNet::RACEHEADER1Packet {
     u8 almostKOdCounter;
     u8 finalPercentageSum; //to be divided by racecount at the end of the GP
 
+    u8 shellAlignment; //the floats below must be at a multiple of 4
+    PulShellThrow shells[2]; //Unhinged: one for each local player
 };
 struct PulRH2 : public      RKNet::RACEHEADER2Packet {};
 struct PulROOM : public     RKNet::ROOMPacket {
@@ -55,6 +67,9 @@ struct PulROOM : public     RKNet::ROOMPacket {
     //Generic ROOM settings
     u32 hostSystemContext; //System's context but with just gamemodes taken from the settings
     u8 raceCount;
+    //Unhinged: the host's filters, Unhinged/Rules.hpp
+    u32 hostItemRules;
+    u32 hostEventRules;
 };
 
 enum SELECTComboStatus {

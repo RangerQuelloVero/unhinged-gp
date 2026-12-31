@@ -2,10 +2,11 @@
 
 Le più recenti in alto.
 
-## Non pubblicato
-
 ## 0.3 (beta), 31/12/2026
 
+- Corretto il salvataggio delle impostazioni, che non veniva mai scritto: ora restano dopo aver chiuso il gioco.
+- [Filtri delle gare VS](Gare-e-online.md#filtri-delle-gare-vs): oggetti ed eventi dalle icone, secondo oggetto e giri, anche nelle stanze fra amici. Online da provare.
+- Due nuovi [gusci stradali](Oggetti-nuovi.md#gusci-stradali-24-e-25): seguono il percorso della pista e lasciano sparsi banane (giallo) o funghi (rosa). Primo prototipo, da provare.
 - Tolto l'evento **Kamek**: instabile.
 - [Secondo oggetto](Oggetti.md#secondo-oggetto-riserva) di riserva, come in Mario Kart 8 Deluxe. Da provare.
 - Meno memoria usata: gli [eventi](Eventi.md#come-vengono-distribuiti) della gara si decidono al caricamento, e le comete si caricano solo se servono. Gli eventi si ripetono molto meno. Da provare.

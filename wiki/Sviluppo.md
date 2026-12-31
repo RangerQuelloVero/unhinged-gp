@@ -18,7 +18,7 @@ Il risultato è `out/Code.pul`, che gioca online su UGP Connection (`UgpServer.c
 | `make_release.py` | crea lo zip da pubblicare |
 | `make_koopa.py` | scrive la corsa del Koopa di Kamek partendo dal modello della premiazione (usato da `add_comets.py`) |
 | `add_comets.py` | aggiunge alle piste le comete, i Goomba dell'Orda e il Goomba dell'evento Kamek (quello di `local/ugp_goomba.brres`, se c'è) |
-| `dev.py` | finestra di sviluppo: forzare eventi, spostarsi di un giro, provare la ruota, darsi un oggetto, vedere la memoria libera in gara (solo Dolphin; online solo con le build `-OnlineTest`) |
+| `dev.py` | finestra di sviluppo: forzare eventi, spostarsi di un giro, provare la ruota, darsi un oggetto, vedere la memoria libera in gara, avviare il gioco col suo preset (pulsante **Avvia il gioco** o `dev.py play`; solo Dolphin; online solo con le build `-OnlineTest`) |
 | `virtual_pad.py` | controller virtuale per le prove |
 
 ## Regole del repository

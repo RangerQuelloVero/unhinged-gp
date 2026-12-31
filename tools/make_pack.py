@@ -21,7 +21,8 @@ BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "even
           "event_ice.tpl": "ev_ice.tpl", "event_frenzy.tpl": "ev_frenzy.tpl",
           "event_horde.tpl": "ev_horde.tpl", "event_tornado.tpl": "ev_torn.tpl"}
 ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl",
-         "boo.tpl": "fm_item_feather_2.tpl"}
+         "boo.tpl": "fm_item_feather_2.tpl",
+         "shell_banana.tpl": "fm_item_feather_3.tpl"}
 
 
 def bmg():
@@ -152,6 +153,156 @@ def add_icons(archive):
                 raise SystemExit(f"{replaced} is not in {archive.name}")
             shutil.copy(ROOT / "assets" / icon, target)
         add_event_layout(Path(temp) / "files")
+        # the item window has room for one more picture only: the second road shell gets a new one
+        layout = Path(temp) / "files" / "game_image" / "blyt" / "PULitem.brlyt"
+        layout.write_bytes(add_picture(layout.read_bytes(), b"feather_3", b"shell_mush", b"sh_mush.tpl"))
+        shutil.copy(ROOT / "assets" / "shell_mushroom.tpl", Path(temp) / "files" / "game_image" / "timg" / "sh_mush.tpl")
+        subprocess.run([wszst, "create", "files", "--szs", "--dest", "out.szs", "-q"], cwd=temp, check=True)
+        shutil.copy(Path(temp) / "out.szs", archive)
+
+
+# icons of the filter grid which are ours, under short names of their own
+GRID_ICONS = {"mystery_orb.tpl": "ug_orb.tpl", "bubble_shield.tpl": "ug_bubb.tpl", "boo.tpl": "ug_boo.tpl",
+              "event_fog.tpl": "ug_fog.tpl", "event_ice.tpl": "ug_ice.tpl", "event_tornado.tpl": "ug_torn.tpl",
+              "event_comet.tpl": "ug_comet.tpl", "event_frenzy.tpl": "ug_fren.tpl", "event_rain.tpl": "ug_rain.tpl"}
+
+
+def button_layout(data):
+    """Turns the arrow button of the team selection into a square one with a full colour picture."""
+    head, count = bytearray(data[:16]), struct.unpack_from(">H", data, 14)[0]
+    sections, offset = [], 16
+    for _ in range(count):
+        size = struct.unpack_from(">I", data, offset + 4)[0]
+        sections.append(bytearray(data[offset:offset + size]))
+        offset += size
+    mat = next(section for section in sections if section[:4] == b"mat1")
+    materials = struct.unpack_from(">H", mat, 8)[0]
+    starts = list(struct.unpack_from(">%dI" % materials, mat, 12))
+    blocks = [bytearray(mat[a:b]) for a, b in zip(starts, starts[1:] + [len(mat)])]
+
+    # A box of 66x50 units with a square picture: units are wider than tall on a 16:9 screen
+    icon = None
+    boxes = {b"touch": (0, 0, 70, 54), b"color_base": (0, 0, 62, 46), b"shadow": (1, -2, 66, 50),
+             b"fuchi_black": (0, 0, 66, 50), b"border": (0, 0, 64, 48), b"color_down": (0, 0, 66, 50),
+             b"color_yajirushi": (0, 0, 52, 37)}
+    for section in sections:
+        if section[:4] not in (b"pan1", b"pic1", b"bnd1"):
+            continue
+        name = bytes(section[12:28]).rstrip(b"\0")
+        if name in (b"RootPane", b"pause_w_fade_n"):
+            continue
+        struct.pack_into(">2f", section, 60, 1, 1)  # scale
+        if name == b"pause_w_null":
+            continue
+        x, y, width, height = boxes.get(name, (0, 0, 0, 0))  # the arrow and its lights take no room
+        struct.pack_into(">2f", section, 36, x, y)
+        struct.pack_into(">2f", section, 68, width, height)
+        if name == b"color_yajirushi":
+            section[10] = 255  # opaque
+            section[76:92] = b"\xff" * 16  # white corners
+            struct.pack_into(">8f", section, 96, 0, 0, 1, 0, 0, 1, 1, 1)  # the whole texture
+            icon = struct.unpack_from(">H", section, 0x5C)[0]
+
+    # the icon keeps its own colours: black stays black, white stays white, one texture and nothing else
+    old = blocks[icon]
+    texture = struct.unpack_from(">H", old, 64)[0]
+    block = bytearray(old[:20])
+    block += struct.pack(">4h", 0, 0, 0, 0) + struct.pack(">4h", 255, 255, 255, 255) + struct.pack(">4h", 255, 255, 255, 255)
+    block += b"\xff" * 16
+    block += struct.pack(">I", 1 | 1 << 4 | 1 << 8)  # a texture, its transform and its coordinates
+    block += struct.pack(">HBB", texture, 0, 0) + struct.pack(">5f", 0, 0, 0, 1, 1) + bytes((1, 4, 30, 0))
+    blocks[icon] = block
+    position, table = 12 + 4 * len(blocks), b""
+    for one in blocks:
+        table += struct.pack(">I", position)
+        position += len(one)
+    mat[8:] = struct.pack(">2H", len(blocks), 0) + table + b"".join(blocks)
+    struct.pack_into(">I", mat, 4, len(mat))
+
+    body = b"".join(bytes(section) for section in sections)
+    struct.pack_into(">I", head, 8, 16 + len(body))
+    # behind the icon, a picture like it with the box which says whether the button is on
+    data = add_picture(bytes(head) + body, b"color_yajirushi", b"state", b"ug_on.tpl")
+    sections, offset = [], 16
+    for _ in range(struct.unpack_from(">H", data, 14)[0]):
+        size = struct.unpack_from(">I", data, offset + 4)[0]
+        sections.append(bytearray(data[offset:offset + size]))
+        offset += size
+    names = [bytes(section[12:28]).rstrip(b"\0") if section[:4] == b"pic1" else None for section in sections]
+    state = sections.pop(names.index(b"state"))
+    struct.pack_into(">2f", state, 68, 60, 44)
+    sections.insert(names.index(b"color_yajirushi"), state)
+    return blank_arrow(data[:16] + b"".join(bytes(section) for section in sections))
+
+
+def blank_arrow(data):
+    """The lights of the arrow are brought back by its animations when selected or pressed: they keep their
+    place but show a texture with nothing in it."""
+    head, sections, offset = bytearray(data[:16]), [], 16
+    for _ in range(struct.unpack_from(">H", data, 14)[0]):
+        size = struct.unpack_from(">I", data, offset + 4)[0]
+        sections.append(bytearray(data[offset:offset + size]))
+        offset += size
+    txl = next(section for section in sections if section[:4] == b"txl1")
+    count = struct.unpack_from(">H", txl, 8)[0]
+    names = [bytes(txl[12 + struct.unpack_from(">I", txl, 12 + 8 * i)[0]:]).split(b"\0")[0] for i in range(count)]
+    names.append(b"ug_none.tpl")
+    table, strings = b"", b""
+    for string in names:
+        table += struct.pack(">2I", 8 * len(names) + len(strings), 0)
+        strings += string + b"\0"
+    txl[8:] = struct.pack(">2H", len(names), 0) + table + strings
+    txl += b"\0" * (-len(txl) % 4)
+    struct.pack_into(">I", txl, 4, len(txl))
+
+    mat = next(section for section in sections if section[:4] == b"mat1")
+    lights = (b"chara_shadow", b"chara_c_down", b"chara_light_01", b"chara_light_02")
+    blanked = 0
+    for section in sections:
+        if section[:4] == b"pic1" and bytes(section[12:28]).rstrip(b"\0") in lights:
+            material = struct.unpack_from(">H", section, 0x5C)[0]
+            start = struct.unpack_from(">I", mat, 12 + 4 * material)[0]
+            struct.pack_into(">H", mat, start + 64, count)  # its first texture
+            blanked += 1
+    assert blanked == len(lights), blanked
+
+    body = b"".join(bytes(section) for section in sections)
+    struct.pack_into(">I", head, 8, 16 + len(body))
+    return bytes(head) + body
+
+
+def box_texture(fill, frame):
+    """A 64x64 opaque RGB5A3 texture, a fill within a frame, with the header of one of ours."""
+    header = (ROOT / "assets" / "boo.tpl").read_bytes()[:-64 * 64 * 2]
+    pixels = bytearray()
+    for tile_y in range(0, 64, 4):
+        for tile_x in range(0, 64, 4):
+            for y in range(tile_y, tile_y + 4):
+                for x in range(tile_x, tile_x + 4):
+                    r, g, b = frame if min(x, y, 63 - x, 63 - y) < 5 else fill
+                    pixels += struct.pack(">H", 0x8000 | r >> 3 << 10 | g >> 3 << 5 | b >> 3)
+    return header + bytes(pixels)
+
+
+def add_filter_grid(archive):
+    """Adds to Pulsar's UI assets the button of the filter grid, a copy of the team arrow, and our icons."""
+    wszst = str(RESOURCES / "wszst.exe")
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copy(archive, Path(temp) / "in.szs")
+        subprocess.run([wszst, "extract", "in.szs", "--dest", "files", "-q"], cwd=temp, check=True)
+        button = Path(temp) / "files" / "button"
+        layout = (button / "blyt" / "TeamArrow.brlyt").read_bytes()
+        (button / "blyt" / "ItemArrow.brlyt").write_bytes(button_layout(layout))
+        control = (button / "ctrl" / "TeamArrow.brctr").read_bytes()
+        (button / "ctrl" / "ItemArrow.brctr").write_bytes(control.replace(b"TeamArrow", b"ItemArrow"))
+        for animation in (button / "anim").glob("TeamArrow*"):
+            shutil.copy(animation, animation.with_name(animation.name.replace("TeamArrow", "ItemArrow")))
+        for icon, name in GRID_ICONS.items():
+            shutil.copy(ROOT / "assets" / icon, button / "timg" / name)
+        (button / "timg" / "ug_on.tpl").write_bytes(box_texture((245, 245, 245), (255, 190, 0)))
+        (button / "timg" / "ug_off.tpl").write_bytes(box_texture((28, 28, 28), (90, 90, 90)))
+        empty = box_texture((0, 0, 0), (0, 0, 0))
+        (button / "timg" / "ug_none.tpl").write_bytes(empty[:-64 * 64 * 2] + bytes(64 * 64 * 2))  # all see-through
         subprocess.run([wszst, "create", "files", "--szs", "--dest", "out.szs", "-q"], cwd=temp, check=True)
         shutil.copy(Path(temp) / "out.szs", archive)
 
@@ -185,6 +336,7 @@ def main():
     for asset in ("RaceAssets.szs", "CommonAssets.szs", "UIAssets.szs"):
         shutil.copy(RESOURCES / asset, files / "Assets" / asset)
     add_icons(files / "Assets" / "RaceAssets.szs")
+    add_filter_grid(files / "Assets" / "UIAssets.szs")
     add_green_sparks(files / "Assets" / "CommonAssets.szs")
     (files / "Binaries" / "Config.pul").write_bytes(config())
     if args.courses:

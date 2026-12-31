@@ -4,6 +4,8 @@
 #include <Settings/UI/ExpFroomPage.hpp>
 #include <Settings/UI/ExpWFCMainPage.hpp>
 #include <SlotExpansion/CupsConfig.hpp>
+#include <Unhinged/Rules.hpp>
+#include <Unhinged/UI/FilterGrid.hpp>
 
 namespace Pulsar {
 namespace UI {
@@ -270,6 +272,20 @@ void SettingsPanel::LoadPrevMenuAndSaveSettings(PushButton& button) {
     this->SaveSettings(true);
 }
 
+//Saves and goes back to where the settings were opened from, leaving from the given page
+void SettingsPanel::SaveFrom(Pages::MenuInteractable& page, PushButton& button) {
+    page.prevPageId = this->prevPageId;
+    page.LoadPrevPage(button);
+    const Section* section = SectionMgr::sInstance->curSection;
+    if(this->prevPageId == PAGE_WFC_MAIN) section->Get<ExpWFCMain>()->topSettingsPage = static_cast<PulPageId>(this->pageId);
+    else if(this->prevPageId == PAGE_FRIEND_ROOM) {
+        section->Get<ExpFroom>()->topSettingsPage = static_cast<PulPageId>(this->pageId);
+        page.nextPageId = PAGE_NONE; //FriendRoom's OnResume is important
+    }
+    this->ShowSheet(Settings::SETTINGSTYPE_FILTERS); //the settings open again on a page of options
+    this->SaveSettings(true);
+}
+
 //On Save Click/Back Press, is called and updates PulsarSettings
 void SettingsPanel::SaveSettings(bool writeFile) {
     const ExpSection* section = ExpSection::GetSection();
@@ -312,7 +328,11 @@ void SettingsPanel::OnLeftButtonClick(PushButton& button, u32 hudSlotId) {
 
 void SettingsPanel::OnButtonClick(PushButton& button, u32 direction) {
     this->nextPageId = this->pageId;
-    const int nextIdx = this->GetNextSheetIdx(direction);
+    int nextIdx = this->GetNextSheetIdx(direction);
+    if(nextIdx == Settings::SETTINGSTYPE_ITEMS1 || nextIdx == Settings::SETTINGSTYPE_EVENTS) { //a grid of icons
+        this->nextPageId = static_cast<PageId>(PULPAGE_FILTERGRID);
+        ExpSection::GetSection()->GetPulPage<FilterGrid>()->ShowEvents(nextIdx == Settings::SETTINGSTYPE_EVENTS);
+    }
     this->sheetIdx = nextIdx;
     if(nextIdx < Settings::Params::pulsarPageCount) {
         this->catIdx = nextIdx;
@@ -345,6 +365,10 @@ void SettingsPanel::OnTextChange(TextUpDownValueControl::TextControl& text, u32 
     const u32 bmgId = this->bmgOffset + BMG_SCROLLER_SETTINGS + (this->catIdx << 12) + optionId;
     u32 id = this->GetTextId(text);
     this->scrollerSettings[this->sheetIdx][id] = optionId;
+    if(this->sheetIdx == Settings::SETTINGSTYPE_FILTERS) { //Custom adds or removes pages: the arrows' names change
+        this->externControls[1]->SetMessage(BMG_SETTINGS_PAGE + this->GetNextBMGOffset(1));
+        this->externControls[2]->SetMessage(BMG_SETTINGS_PAGE + this->GetNextBMGOffset(-1));
+    }
 
     text.SetMessage(bmgId + (id + 1 << 4));
     if(!this->externControls[0]->IsSelected()) {
@@ -357,10 +381,49 @@ void SettingsPanel::OnUpDownSelect(UpDownControl& upDownControl, u32 hudSlotId) 
     this->bottomText->SetMessage(bmgId);
 }
 
+//Unhinged: the Online TT page is never shown, it stays in the list so the saved settings keep their layout.
+//Of the pages of single items only the first is in the list: it and the one of the events are grids of icons
+bool SettingsPanel::IsPageShown(int idx) const {
+    if(idx >= Settings::SETTINGSTYPE_ITEMS2 && idx <= Settings::SETTINGSTYPE_ITEMS4) return false;
+    return idx != Settings::SETTINGSTYPE_OTT;
+}
+
+bool SettingsPanel::IsFiltered(int button) const {
+    const u8* presets = this->scrollerSettings[Settings::SETTINGSTYPE_FILTERS];
+    u32 custom = 0;
+    if(button < FilterGrid::ITEM_BUTTONS) {
+        for(int i = 0; i < FilterGrid::ITEM_BUTTONS; ++i) {
+            if(this->radioSettings[Settings::SETTINGSTYPE_ITEMS1 + i / 6][i % 6] != 0) custom |= Unhinged::Rules::GetItemBit(i);
+        }
+        return (Unhinged::Rules::GetItemsOff(presets[SETTINGFILTERS_SCROLL_ITEMS - 6], custom) & Unhinged::Rules::GetItemBit(button)) != 0;
+    }
+    for(int i = 0; i < FilterGrid::EVENT_BUTTONS; ++i) {
+        if(this->radioSettings[Settings::SETTINGSTYPE_EVENTS][i] != 0) custom |= 1 << i;
+    }
+    return (Unhinged::Rules::GetEventsOff(presets[SETTINGFILTERS_SCROLL_EVENTS - 6], custom) & Unhinged::Rules::GetItemBit(button)) != 0;
+}
+
+//A press starts from what is shown: the preset is copied into the single choices and becomes Custom
+void SettingsPanel::ToggleFilter(int button) {
+    const bool isEvent = button >= FilterGrid::ITEM_BUTTONS;
+    const int first = isEvent ? FilterGrid::ITEM_BUTTONS : 0;
+    const int count = isEvent ? FilterGrid::EVENT_BUTTONS : FilterGrid::ITEM_BUTTONS;
+    bool off[FilterGrid::ITEM_BUTTONS];
+    for(int i = 0; i < count; ++i) off[i] = this->IsFiltered(first + i);
+    off[button - first] = !off[button - first];
+    for(int i = 0; i < count; ++i) {
+        if(isEvent) this->radioSettings[Settings::SETTINGSTYPE_EVENTS][i] = off[i];
+        else this->radioSettings[Settings::SETTINGSTYPE_ITEMS1 + i / 6][i % 6] = off[i];
+    }
+    const int scroller = (isEvent ? SETTINGFILTERS_SCROLL_EVENTS : SETTINGFILTERS_SCROLL_ITEMS) - 6;
+    this->scrollerSettings[Settings::SETTINGSTYPE_FILTERS][scroller] = Unhinged::Rules::PRESET_CUSTOM;
+    this->SaveSettings(false);
+}
+
 int SettingsPanel::GetNextSheetIdx(s32 direction) {
-    int idx = (this->sheetIdx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
-    //Unhinged: the Online TT page is skipped. It stays in the list so the saved settings keep their layout
-    if(idx == Settings::SETTINGSTYPE_OTT) idx = (idx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
+    int idx = this->sheetIdx;
+    do idx = (idx + direction + Settings::Params::pageCount) % Settings::Params::pageCount;
+    while(!this->IsPageShown(idx));
     return idx;
 }
 

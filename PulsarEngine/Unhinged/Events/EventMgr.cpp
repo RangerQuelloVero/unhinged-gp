@@ -4,6 +4,7 @@
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Rules.hpp>
 #include <Unhinged/Race/LapCount.hpp>
 
 namespace Unhinged {
@@ -58,7 +59,7 @@ Event* Mgr::Pick(Intensity intensity) {
     int bestScore = 0;
     int ties = 0;
     for(Event* event = Event::first; event != nullptr; event = event->next) {
-        if(event->intensity != intensity || !event->IsEnabled()) continue;
+        if(event->intensity != intensity || !event->IsEnabled() || !Rules::IsEventAllowed(*event)) continue;
         int score = event == last ? 1 : 0;
         bool used = false;
         for(int i = 0; i < plannedCount; ++i) if(planned[i].event == event) { score += 2; used = true; }
@@ -99,7 +100,7 @@ void Mgr::Plan() {
     bool hasExtreme = false;
     bool hasLight = false;
     for(Event* event = Event::first; event != nullptr; event = event->next) {
-        if(!event->IsEnabled()) continue;
+        if(!event->IsEnabled() || !Rules::IsEventAllowed(*event)) continue;
         if(event->intensity == EXTREME) hasExtreme = true;
         else hasLight = true;
     }

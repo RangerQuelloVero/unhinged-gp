@@ -39,6 +39,22 @@ Sei un fantasma per **10 secondi se sei avanti, 8 a metà, 7 dietro** e rubi a u
 
 Codice: [`Boo.cpp`](../PulsarEngine/Unhinged/Items/Boo.cpp) e [`BooGhost.cpp`](../PulsarEngine/Unhinged/Items/BooGhost.cpp). Il modo di disegnare il kart trasparente e di saltare le collisioni viene da mkw-item-expansion (versione MIT, copyright mkwcat: [licenza](../PulsarEngine/Unhinged/Items/MKW-ITEM-EXPANSION-LICENSE)).
 
+## Gusci stradali (24 e 25)
+
+Non vanno dritti e non inseguono nessuno: **seguono il percorso delle CPU**, per 10 secondi, un po' più veloci di un kart. Chi è sulla loro strada viene colpito (una volta per guscio), e lasciano oggetti lungo il tragitto, **sparpagliati** sulla strada e non in fila.
+
+| Guscio | Colore | Lascia | Categoria |
+|---|---|---|---|
+| Guscio banane | giallo | 12 banane in punti casuali, a partire da un secondo e mezzo dopo il lancio (lontano da chi l'ha tirato) | attacco leggero |
+| Guscio funghi | rosa | 6 funghi, subito e abbastanza ravvicinati, vicino al centro della strada (non al primo) | velocità leggera |
+
+- Il modello è quello del guscio verde, ricolorato in memoria: due copie da 10 KB più tre istanze per colore (circa 40 KB stimati, non misurati). Niente file del gioco nel pacchetto.
+- Stella, Mega e Pallottolo Bill non vengono colpiti; bolla scudo e Boo proteggono. Non si possono distruggere e non si tengono dietro al kart. Al massimo 3 per colore in pista.
+- Vale il limite di oggetti del gioco (16 banane e 12 funghi in tutta la gara): se è pieno, quella banana o quel fungo non cade.
+- Online la console di chi lo lancia manda agli altri il punto di partenza (nel pacchetto RH1): da lì ogni console fa lo stesso percorso e gli oggetti cadono **negli stessi punti per tutti**. Serve la stessa versione di UGP per tutti. Da provare online, anche la raccolta degli oggetti caduti.
+
+Codice: [`RoadShell.cpp`](../PulsarEngine/Unhinged/Items/RoadShell.cpp).
+
 ## Aggiungere un oggetto
 
 Si crea un file in `PulsarEngine/Unhinged/Items/` con una classe derivata da `NewItem` (icona, categoria, quota, vietato al 1°) e la funzione `OnUse`. Istruzioni in [`NewItem.hpp`](../PulsarEngine/Unhinged/Items/NewItem.hpp); limiti del gioco in [`ITEM_EXPANSION.md`](../docs/ITEM_EXPANSION.md). Massimo 11 oggetti nuovi.

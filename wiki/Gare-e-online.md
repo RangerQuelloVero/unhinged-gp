@@ -38,3 +38,14 @@ Dalla 0.1.1 il pacchetto contiene anche il codice per PC (`UnhingedGP/Binaries-P
 ## Livelli di derapata
 
 Fuori dalle prove a tempo i kart hanno tre livelli (blu, arancione, **viola**, come in Retro Rewind) e le moto due (blu e **arancione**). Con l'evento [Frenesia della derapata](Eventi.md#frenesia-della-derapata-leggero) ce n'è uno in più: quattro per i kart, tre per le moto. Il viola dura una volta e mezza un arancione ed è più veloce. Codice: [`DriftCharge.cpp`](../PulsarEngine/Unhinged/Race/DriftCharge.cpp) e [`UltraMiniTurbos.cpp`](../PulsarEngine/Race/UltraMiniTurbos.cpp). Provati offline, online da provare.
+
+## Filtri delle gare VS
+
+Nelle impostazioni (pagina **Race Filters**, e accanto le due griglie di icone **Items** ed **Events**, una per scheda) si sceglie cosa può succedere nelle gare VS, offline e nelle stanze fra amici. In stanza valgono quelli dell'**host**, inviati a tutti quando parte la partita. Gran premio e partite pubbliche hanno sempre tutto.
+
+- **Items:** All, No Devastating (senza Guscio blu, Fulmine, Pallottolo), Shells + Bananas, Speed Only, Custom (quello che hai scelto nella scheda Items).
+- **Events:** All, Light Only, Extreme Only, None, Custom (quello che hai scelto nella scheda Events).
+- **Second Item:** la riserva sì o no.
+- **Laps:** 20, 10, 5 o i giri della pista.
+
+Il filtro delle piste non c'è ancora. **Non ancora provati in gioco.** Codice: [`Rules.cpp`](../PulsarEngine/Unhinged/Rules.cpp).

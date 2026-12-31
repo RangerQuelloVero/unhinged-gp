@@ -43,6 +43,12 @@ public:
     static void dumpAll();
     Heap* BecomeCurrentHeap() const; //returns old heap there's an unused r4 arg
     Heap* becomeCurrentHeapWithoutLocking();
+    //The lowest bit forbids allocations, which the game sets once a scene is ready. Returns the old value
+    inline u16 SetDameFlag(u16 value) {
+        const u16 old = this->dameFlag;
+        this->dameFlag = value;
+        return old;
+    }
 private:
     MEM::iHeapHead* rvlHeap; //0x10
     void* parentHeapMBlock; //0x14

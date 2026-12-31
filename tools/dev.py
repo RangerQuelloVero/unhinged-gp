@@ -4,6 +4,7 @@ It finds the block of PulsarEngine/Unhinged/Dev/DevMode.hpp in the memory of the
 orders in it: force an event, move one lap, try the item roulette from any distance, get an item.
 
     python tools/dev.py                  opens the window
+    python tools/dev.py play             starts the game in Dolphin with the mod
     python tools/dev.py status           the same from the command line
     python tools/dev.py event 2          -1 planned, 8 none, otherwise the number shown by status
     python tools/dev.py gap 65           hundredths of a lap, -1 real, -2 first place
@@ -34,7 +35,7 @@ SHIFT_LAP, LAST_LAP, GIVE_ITEM = 1, 2, 3
 ITEMS = {0: "Guscio verde", 1: "Guscio rosso", 2: "Banana", 3: "Cubo falso", 4: "Fungo", 5: "Triplo fungo",
          6: "Bob-omba", 7: "Guscio blu", 8: "Fulmine", 9: "Stella", 10: "Fungo d'oro", 11: "Megafungo",
          12: "Calamako", 13: "Blocco POW", 14: "Nuvola", 15: "Pallottolo", 16: "3 gusci verdi",
-         17: "3 gusci rossi", 18: "3 banane", 21: "Sfera casuale", 22: "Bolla scudo", 23: "Boo"}
+         17: "3 gusci rossi", 18: "3 banane", 21: "Sfera casuale", 22: "Bolla scudo", 23: "Boo", 24: "Guscio banane", 25: "Guscio funghi"}
 LABELS = ["difesa", "attacco leggero", "velocità leggera", "attacco medio", "velocità media",
           "attacco devastante", "velocità devastante"]
 GAPS = [(REAL_GAP, "Reale"), (FIRST_PLACE, "Sono 1°"), (0, "0"), (15, "0,15"), (35, "0,35"), (65, "0,65"),
@@ -304,7 +305,13 @@ def launch():
     # Dolphin's own log, in dolphin-user/Logs: it keeps the text of its warnings (invalid read, and so on)
     logs = ["Options.WriteToFile", "Logs.MASTER", "Logs.COMMON", "Logs.OSREPORT", "Logs.OSREPORT_HLE", "Logs.PowerPC"]
     settings = [part for name in logs for part in ("-C", f"Logger.{name}=True")]
+    for needed in (DOLPHIN, PRESET):
+        if not needed.is_file():
+            return f"Manca il file {needed}"
+    if processes("Dolphin.exe"):
+        return "Dolphin è già aperto: chiudilo, così carica la mod aggiornata"
     subprocess.Popen([str(DOLPHIN), "-u", str(USER), *settings, "-e", str(PRESET)])
+    return f"Avvio {PRESET.name}…"
 
 
 def window():
@@ -332,7 +339,9 @@ def window():
         return frame
 
     ttk.Label(root, textvariable=status, padding=8, font=("Segoe UI", 10, "bold")).pack(anchor="w")
-    ttk.Button(root, text="Avvia il gioco", command=launch).pack(anchor="w", padx=8)
+    started = tk.StringVar(value=f"Preset: {PRESET.name}")
+    ttk.Button(root, text="Avvia il gioco", command=lambda: started.set(launch())).pack(anchor="w", padx=8)
+    ttk.Label(root, textvariable=started, padding=(8, 2), wraplength=340).pack(anchor="w")
     ttk.Label(section("Memoria libera del gioco"), textvariable=memory, justify="left").pack(anchor="w")
     events = section("Evento")
 
@@ -415,6 +424,8 @@ def main():
         return window()
     if sys.argv[1] == "log":
         return record()
+    if sys.argv[1] == "play":
+        return print(launch())
     if sys.argv[1] == "compare":
         return compare(*sys.argv[2:4])
     everyone = sys.argv[1] == "all"

@@ -35,7 +35,7 @@ class IO {
 public:
     static inline s32 OpenFix(const char* path, IOS::Mode mode) {
         asmVolatile(stwu sp, -0x0020 (sp););
-        IOS::Open2ndInst(path, mode);
+        return IOS::Open2ndInst(path, mode);
     }
 
     virtual bool OpenFile(const char* path, u32 mode) = 0;

@@ -10,6 +10,7 @@
 #include <Unhinged/Items/NewItem.hpp>
 #include <Unhinged/Items/Reserve.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Rules.hpp>
 
 //Second item, as in Mario Kart 8 Deluxe: with an item in hand (or in the roulette) the next box fills a reserve,
 //which comes to hand once the window is empty. The game still sees one item per kart: the reserve is ours.
@@ -43,7 +44,7 @@ static void GoThroughBox(Item::Player& player, u16 boxType, u16 cpuBoxType, u32 
     const bool taken = player.inventory.currentItemId != ITEM_NONE || player.roulette.isTheRouletteSpinning != 0;
     const u8 id = player.id;
     if(!taken || id >= MAX_PLAYERS || player.isRemote || reserve[id] != ITEM_NONE
-        || !IsUnhingedRace(Racedata::sInstance->racesScenario.settings.gamemode)) {
+        || !IsUnhingedRace(Racedata::sInstance->racesScenario.settings.gamemode) || !Rules::HasSecondItem()) {
         if(!taken && id < MAX_PLAYERS) boxAt[id] = Raceinfo::sInstance->raceFrames;
         player.DecideItem(boxType, cpuBoxType, lotteryType);
         return;

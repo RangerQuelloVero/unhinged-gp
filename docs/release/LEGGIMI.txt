@@ -24,6 +24,9 @@ Offline (Grand Prix e Corsa VS)
   - Algoritmo degli oggetti a fasce di distanza
   - Tre oggetti nuovi: sfera casuale, bolla scudo e Boo
   - Secondo oggetto di riserva, come in Mario Kart 8 Deluxe
+  - Gusci stradali: seguono la pista e lasciano banane o funghi
+  - Filtri delle gare VS (Impostazioni, pagine Race Filters, Items, Events):
+    oggetti, eventi, secondo oggetto e giri. In stanza valgono quelli dell'host
   - Un livello di derapata in piu': viola per i kart, arancione per le moto
 
 Online (server UGP Connection, solo versione europea PAL)

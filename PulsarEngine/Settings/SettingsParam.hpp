@@ -10,7 +10,7 @@ namespace Settings {
 
 class Params {
 public:
-    static const int pulsarPageCount = 5;
+    static const int pulsarPageCount = 11;
     static const int userPageCount = 0;
     static const int pageCount = pulsarPageCount + userPageCount;
 
@@ -32,6 +32,13 @@ enum Type {
     SETTINGSTYPE_HOST,
     SETTINGSTYPE_OTT,
     SETTINGSTYPE_KO,
+    //Unhinged: filters of the VS races, Unhinged/Rules.hpp
+    SETTINGSTYPE_FILTERS,
+    SETTINGSTYPE_ITEMS1,
+    SETTINGSTYPE_ITEMS2,
+    SETTINGSTYPE_ITEMS3,
+    SETTINGSTYPE_ITEMS4,
+    SETTINGSTYPE_EVENTS,
 };
 
 //If you want to add settings to your packs, they go in this enum, and GetUserSettingValue should be used to obtain the value of a given setting
@@ -83,6 +90,13 @@ enum KOSettings {
     SETTINGKO_KOPERRACE = 0 + 6,
     SETTINGKO_RACESPERKO = 1 + 6,
 
+};
+
+enum FilterSettings {
+    SETTINGFILTERS_RADIO_SECONDITEM = 0,
+    SETTINGFILTERS_RADIO_LAPS = 1,
+    SETTINGFILTERS_SCROLL_ITEMS = 0 + 6,
+    SETTINGFILTERS_SCROLL_EVENTS = 1 + 6,
 };
 
 //MENU SETTINGS

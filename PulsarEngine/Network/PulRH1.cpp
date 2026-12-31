@@ -6,6 +6,7 @@
 #include <PulsarSystem.hpp>
 #include <Network/Network.hpp>
 #include <Network/PacketExpansion.hpp>
+#include <Unhinged/Items/RoadShell.hpp>
 
 namespace Pulsar {
 namespace Network {
@@ -18,8 +19,11 @@ void BeforeRH1Send(RKNet::PacketHolder<PulRH1>& packetHolder, PulRH1* packet, u3
         packetHolder.packetSize += sizeof(Network::PulRH1) - sizeof(RKNet::RACEHEADER1Packet); //this has been changed by copy so it's safe to do this
         packetHolder.packet->pulsarTrackId = static_cast<u16>(CupsConfig::sInstance->GetWinning());
         packetHolder.packet->variantIdx = CupsConfig::sInstance->GetCurVariantIdx();
+        Unhinged::Items::WriteShellThrows(packetHolder.packet->shells);
     }
 }
+static_assert((sizeof(PulRH1) - 2 * sizeof(PulShellThrow)) % 4 == 0, "PulRH1 shells must be aligned");
+static_assert(sizeof(PulRH1) <= 0xff, "PulRH1 size is written in a byte"); //see PacketExpansion.cpp
 kmCall(0x80655458, BeforeRH1Send);
 kmCall(0x806550e4, BeforeRH1Send);
 

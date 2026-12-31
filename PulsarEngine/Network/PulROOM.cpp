@@ -5,6 +5,7 @@
 #include <Settings/Settings.hpp>
 #include <Network/Network.hpp>
 #include <Network/PacketExpansion.hpp>
+#include <Unhinged/Rules.hpp>
 
 namespace Pulsar {
 namespace Network {
@@ -18,6 +19,8 @@ static void ConvertROOMPacketToData(const PulROOM& packet) {
     System* system = System::sInstance;
     system->netMgr.hostContext = packet.hostSystemContext;
     system->netMgr.racesPerGP = packet.raceCount;
+    system->netMgr.hostItemRules = packet.hostItemRules;
+    system->netMgr.hostEventRules = packet.hostEventRules;
 }
 
 static void BeforeROOMSend(RKNet::PacketHolder<PulROOM>* packetHolder, PulROOM* src, u32 len) {
@@ -62,6 +65,7 @@ static void BeforeROOMSend(RKNet::PacketHolder<PulROOM>* packetHolder, PulROOM* 
             raceCount = 3;
         }
         destPacket->raceCount = raceCount;
+        Unhinged::Rules::Encode(destPacket->hostItemRules, destPacket->hostEventRules);
         ConvertROOMPacketToData(*destPacket);
     }
 }

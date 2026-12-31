@@ -14,8 +14,10 @@ enum DenyType {
 
 class Mgr { //Manages network related stuff within Pulsar
 public:
-    Mgr() : racesPerGP(3), curBlockingArrayIdx(0) {}
+    Mgr() : hostItemRules(0), hostEventRules(0), racesPerGP(3), curBlockingArrayIdx(0) {}
     u32 hostContext;
+    u32 hostItemRules; //Unhinged: Unhinged/Rules.hpp
+    u32 hostEventRules;
     DenyType denyType;
     u8 deniesCount;
     u8 ownStatusData;

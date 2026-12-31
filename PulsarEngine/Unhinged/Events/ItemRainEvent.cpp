@@ -3,6 +3,7 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <core/egg/Math/Math.hpp>
+#include <Unhinged/Rules.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Items/Behaviours.hpp>
 #include <Unhinged/Items/BubbleShield.hpp>
@@ -60,7 +61,7 @@ public:
     const char* GetIconPane() const override { return "crown"; }
 protected:
 private:
-    static ItemId PickItem(u32 roll);
+    static bool PickItem(u32 roll, ItemId& item);
     static void DropOnRoute(u32 tick);
     u32 NextRandom(u32 limit) {
         this->seed = this->seed * 1664525 + 1013904223;
@@ -124,10 +125,24 @@ static void Fall(ItemId item, const Vec3& position, const Vec3& direction, u32 o
     }
 }
 
-ItemId ItemRainEvent::PickItem(u32 roll) {
-    int i = 0;
-    while(i < DROP_COUNT - 1 && roll >= drops[i].weight) roll -= drops[i++].weight;
-    return drops[i].item;
+//False if the filters leave nothing to rain. ITEM_NONE in the list is the bubble shield
+static const u32 BUBBLE_ID = 22;
+static bool IsRained(const Drop& drop) {
+    return Rules::IsItemAllowed(drop.item == ITEM_NONE ? BUBBLE_ID : drop.item);
+}
+
+bool ItemRainEvent::PickItem(u32 roll, ItemId& item) {
+    u32 total = 0;
+    for(int i = 0; i < DROP_COUNT; ++i) if(IsRained(drops[i])) total += drops[i].weight;
+    if(total == 0) return false;
+    roll %= total;
+    for(int i = 0; i < DROP_COUNT; ++i) {
+        if(!IsRained(drops[i])) continue;
+        item = drops[i].item;
+        if(roll < drops[i].weight) break;
+        roll -= drops[i].weight;
+    }
+    return true;
 }
 
 //Direction of the road from one point of the route to another, false if there is no road between them
@@ -150,7 +165,8 @@ void ItemRainEvent::DropOnRoute(u32 tick) {
     if(count < 2) return;
 
     const u32 hash = Hash(GetRaceSeed() + tick * 0x9e3779b9);
-    const ItemId item = PickItem(hash % 100);
+    ItemId item;
+    if(!PickItem(hash % 100, item)) return;
     const u32 index = Hash(hash + 1) % count;
     const ENPT& point = *route->holdersArray[index]->raw;
     Vec3 direction;
@@ -174,7 +190,7 @@ void ItemRainEvent::DropOnRoute(u32 tick) {
 static void SendCloud(u32 frame) {
     const u32 playerId = Hash(GetRaceSeed() + 0xc10d + frame) % Racedata::sInstance->racesScenario.playerCount;
     Item::Player& player = Item::Manager::sInstance->players[playerId];
-    if(player.isRemote || !Item::Manager::IsThereCapacityForItem(THUNDER_CLOUD)) return;
+    if(player.isRemote || !Rules::IsItemAllowed(THUNDER_CLOUD) || !Item::Manager::IsThereCapacityForItem(THUNDER_CLOUD)) return;
     ++player.inventory.currentItemCount; //the use takes it away again
     player.UseTC();
 }
@@ -190,7 +206,8 @@ void ItemRainEvent::Update() {
         return;
     }
 
-    const ItemId item = PickItem(this->NextRandom(100));
+    ItemId item;
+    if(!PickItem(this->NextRandom(100), item)) return;
 
     const u32 playerCount = Racedata::sInstance->racesScenario.playerCount;
     const u32 playerId = this->NextRandom(playerCount);

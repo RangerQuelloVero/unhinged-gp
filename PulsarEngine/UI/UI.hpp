@@ -32,9 +32,10 @@ enum PulPageId {
     PULPAGE_KORACEEND,
     PULPAGE_KOWINNER,
     PULPAGE_SETTINGS,
+    PULPAGE_FILTERGRID,
 
 
-    PULPAGE_MAX = PULPAGE_SETTINGS - PULPAGE_INITIAL + 1
+    PULPAGE_MAX = PULPAGE_FILTERGRID - PULPAGE_INITIAL + 1
 };
 
 class ExpSection : public Section { //u32 id -> either a standard pageId but can also be a PulPageId
@@ -194,6 +195,7 @@ enum BMG {
     BMG_SETTINGS_PAGE = 0x2f01,
     BMG_SETTINGS_BOTTOM = 0x2f10,
     BMG_SETTINGS_TITLE = 0x2f20,
+    BMG_FILTER_GRID = 0x2f40,
     BMG_RADIO_SETTINGS = 0x3000,
     BMG_SCROLLER_SETTINGS = 0x3700,
     BMG_USERSETTINGSOFFSET = 0x60000, //user settings therefore start at 0x53000 for radi osettings, 0x53700 for scrollers

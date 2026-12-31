@@ -2,16 +2,15 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <Unhinged/Race/LapCount.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Rules.hpp>
 
 namespace Unhinged {
 namespace Race {
 
-static const u8 RACE_LAPS = 20; //will become an in-game setting
-
 u8 GetRaceLapCount(u8 trackLaps) {
     const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
     if(!IsUnhingedRace(mode)) return trackLaps; //time trials and ghosts keep the track's laps
-    return RACE_LAPS;
+    return Rules::GetLaps(); //20 unless the settings say otherwise
 }
 
 //The game only accepts 1 to 9 laps and falls back to 3: raise the limit to 99 (cmplwi r0, 8 -> 98).

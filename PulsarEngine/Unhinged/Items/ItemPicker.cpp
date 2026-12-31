@@ -9,6 +9,7 @@
 #include <Unhinged/Items/Reserve.hpp>
 #include <Unhinged/Dev/DevMode.hpp>
 #include <Unhinged/Modes.hpp>
+#include <Unhinged/Rules.hpp>
 
 namespace Unhinged {
 namespace Items {
@@ -81,7 +82,7 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
         ids[i] = added == nullptr ? static_cast<u8>(i) : added->id;
 
         weights[i] = 0;
-        if(share == 0) continue;
+        if(share == 0 || !Rules::IsItemAllowed(ids[i])) continue;
         if(isFirst && (added == nullptr ? ItemTable[i].notFirst : added->notFirst || (online && added->notFirstOnline))) continue;
         if(noTriples && i >= TRIPLE_GREEN_SHELL && i < ITEM_TOTAL) continue;
         if(added == nullptr && ItemTable[i].cooldown != COOLDOWN_NONE && slot->itemSpawnTimers[ItemTable[i].cooldown] != 0) continue;
@@ -92,7 +93,18 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
         weights[i] = chance * share * PRECISION / shares[category];
         total += weights[i];
     }
-    if(total == 0) return MUSHROOM;
+    if(total == 0) {
+        //The filters can leave nothing for this distance: then any item they allow, all as likely
+        for(int i = 0; i < count; ++i) {
+            const bool isNotFirst = i < ITEM_TOTAL ? ItemTable[i].notFirst : NewItem::Get(i - ITEM_TOTAL).notFirst;
+            const bool allowed = Rules::IsItemAllowed(ids[i]) && !(isFirst && isNotFirst)
+                && !(i < ITEM_TOTAL ? ItemTable[i].share == 0 : NewItem::Get(i - ITEM_TOTAL).share == 0)
+                && Item::Manager::IsThereCapacityForItem(static_cast<ItemId>(ids[i]));
+            weights[i] = allowed ? 1 : 0;
+            total += weights[i];
+        }
+        if(total == 0) return MUSHROOM;
+    }
     if(isHuman) { //for the development window: how likely each label was for this box, in thousandths
         u32 labels[CAT_COUNT];
         const int shown = sizeof(Dev::state.lastChances) / sizeof(u32); //the window has no room for the random label

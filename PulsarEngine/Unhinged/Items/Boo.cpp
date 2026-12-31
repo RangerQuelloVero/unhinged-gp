@@ -90,6 +90,8 @@ static const Worth WORTH[] = {
     { 20, 30, 20 },  //mystery orb
     { 75, 45, 25 },  //bubble shield
     { 10, 25, 15 },  //Boo
+    { 60, 35, 10 },  //banana shell
+    { 0, 45, 50 },   //mushroom shell
 };
 
 enum Zone { FRONT, MIDDLE, BACK };

@@ -238,6 +238,7 @@ void Mgr::AdjustSectionsSizes() {
     srcParams.trackCount = newTrackCount;
 
     Binary* buffer = IO::sInstance->Alloc<Binary>(newSize);
+    memset(buffer, 0, newSize); //pages added by a new version start with every option at its default
 
     //Copy the sections one by one, then change the offsets and the section sizes
     //HEADER
