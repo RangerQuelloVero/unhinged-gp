@@ -10,6 +10,7 @@ import argparse, json, shutil, struct, subprocess, tempfile
 from pathlib import Path
 
 from add_comets import add_comets
+from green_sparks import green
 
 NAME = "UnhingedGP"
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ RESOURCES = ROOT / "PulsarPackCreator" / "Resources"
 ROOM_KEY = 0x55474750          # rooms are only joinable with the same key
 WIIMMFI_REGION = 5721          # not used offline
 BADGES = {"event_fog.tpl": "ev_fog.tpl", "event_rain.tpl": "ev_rain_.tpl", "event_comet.tpl": "ev_comet.tpl",
-          "event_ice.tpl": "ev_ice.tpl"}
+          "event_ice.tpl": "ev_ice.tpl", "event_frenzy.tpl": "ev_frenzy.tpl"}
 ICONS = {"mystery_orb.tpl": "fm_item_feather.tpl", "bubble_shield.tpl": "fm_item_megaTC.tpl"}
 
 
@@ -121,8 +122,9 @@ def add_event_layout(files):
     data = rename(data, b"ko_crown.tpl", b"ev_rain_.tpl")
     data = bytearray(add_picture(rename(data, b"ko_winner", b"ugp_event"), b"crown", b"comet", b"ev_comet.tpl"))
     data = bytearray(add_picture(bytes(data), b"comet", b"ice", b"ev_ice.tpl"))
+    data = bytearray(add_picture(bytes(data), b"ice", b"frenzy", b"ev_frenzy.tpl"))
     # all pictures the same size and in the same place: only one is shown at a time
-    for name in (b"chara", b"crown", b"comet", b"ice"):
+    for name in (b"chara", b"crown", b"comet", b"ice", b"frenzy"):
         pane = data.index(b"pic1", data.index(b"ugp_event_null"))
         while data[pane + 12:pane + 28].rstrip(b"\0") != name:
             pane = data.index(b"pic1", pane + 4)
@@ -150,6 +152,19 @@ def add_icons(archive):
         shutil.copy(Path(temp) / "out.szs", archive)
 
 
+def add_green_sparks(archive):
+    """Adds to Pulsar's common assets the green copy of its purple drift effects."""
+    wszst = str(RESOURCES / "wszst.exe")
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copy(archive, Path(temp) / "in.szs")
+        subprocess.run([wszst, "extract", "in.szs", "--dest", "files", "-q"], cwd=temp, check=True)
+        effects = Path(temp) / "files" / "Effect"
+        (effects / "PulsarGreen.breff").write_bytes(green((effects / "Pulsar.breff").read_bytes()))
+        shutil.copy(effects / "Pulsar.breft", effects / "PulsarGreen.breft")
+        subprocess.run([wszst, "create", "files", "--szs", "--dest", "out.szs", "-q"], cwd=temp, check=True)
+        shutil.copy(Path(temp) / "out.szs", archive)
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--iso", help="your own copy of the game, only read by Dolphin")
@@ -166,6 +181,7 @@ def main():
     for asset in ("RaceAssets.szs", "CommonAssets.szs", "UIAssets.szs"):
         shutil.copy(RESOURCES / asset, files / "Assets" / asset)
     add_icons(files / "Assets" / "RaceAssets.szs")
+    add_green_sparks(files / "Assets" / "CommonAssets.szs")
     (files / "Binaries" / "Config.pul").write_bytes(config())
     if args.courses:
         print("Comets added to", add_comets(args.courses, files / "Tracks"), "tracks")

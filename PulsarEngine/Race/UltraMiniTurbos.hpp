@@ -38,12 +38,25 @@ public:
     static const int UmtEffectsCount = 8;
     explicit ExpPlayerEffects(Kart::Player* kartPlayer) : Effects::Player(kartPlayer) { };
     ~ExpPlayerEffects() override {
-        EGG::Effect** array = rk_purpleMT;
-        if(array != nullptr && isBike == false) {
-            for(int i = 0; i < UmtEffectsCount; ++i) delete(array[i]);
-            delete[] array;
+        if(rk_purpleMT != nullptr) {
+            for(int i = 0; i < UmtEffectsCount; ++i) {
+                delete(rk_purpleMT[i]);
+                delete(rk_greenMT[i]);
+            }
+            delete[] rk_purpleMT;
+            delete[] rk_greenMT;
+        }
+        //the game deletes its own sparks: they go back in their places
+        for(int i = 0; i < BikeSparkCount; ++i) {
+            if(bikeBase[i] == nullptr) continue;
+            bikeDriftEffects[i] = bikeBase[i];
+            for(int level = 0; level < 2; ++level) delete(bikeSparks[level][i]);
         }
     }
+    static const int BikeSparkCount = 28; //size of the game's array
+    EGG::Effect* bikeBase[BikeSparkCount];
+    EGG::Effect* bikeSparks[2][BikeSparkCount]; //orange, purple
+    EGG::Effect** rk_greenMT;
     EGG::Effect** rk_purpleMT;
     static const char* UMTNames[8];
 };

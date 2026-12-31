@@ -107,7 +107,8 @@ static int BrakeEffectBikes(Effects::Player& effects) {
         if(IsBrakeDrifting(*kartPlayer->pointers.kartStatus)) effects.CreateAndUpdateEffectsByIdxVelocity(effects.bikeDriftEffects, 25, 26, 1);
         else effects.FollowFadeEffectsByIdxVelocity(effects.bikeDriftEffects, 25, 26, 1);
     }
-    return kartPlayer->GetDriftState();
+    const int state = kartPlayer->GetDriftState();
+    return state > 3 ? 3 : state; //the sparks of the levels above are swapped in by UltraMiniTurbos.cpp
 }
 kmCall(0x80698f8c, BrakeEffectBikes);
 

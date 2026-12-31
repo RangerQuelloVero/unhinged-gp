@@ -34,6 +34,12 @@ Ogni quarto di secondo cade un oggetto davanti a un pilota: Banana 40%, Fungo 25
 
 Online ([dalla 0.1.3](Changelog.md)) è **sperimentale**: i punti di caduta coincidono, ma gli oggetti rimasti a terra col tempo possono differire fra console, quindi si può urtare qualcosa che un altro non vede.
 
+## Frenesia della derapata (leggero)
+
+Le derapate si caricano **3 volte più in fretta** e hanno **un livello in più**: i kart arrivano a quattro (blu, arancione, viola, verde), le moto a tre (blu, arancione, viola). Il verde dura il doppio di un arancione ed è un po' più veloce. Il loghetto (scia e scintille su viola) è provvisorio. Codice: [`TurboEvent.cpp`](../PulsarEngine/Unhinged/Events/TurboEvent.cpp) e [`DriftCharge.cpp`](../PulsarEngine/Unhinged/Race/DriftCharge.cpp).
+
+Provata offline, online da provare.
+
 ## Aggiungere un evento
 
 Si deriva da `Event` ([`Event.hpp`](../PulsarEngine/Unhinged/Events/Event.hpp)), si sceglie l'intensità e si crea una sola istanza statica: finisce da solo nel sorteggio e nella modalità sviluppo.

@@ -34,3 +34,7 @@ Dalla 0.1.1 il pacchetto contiene anche il codice per PC (`UnhingedGP/Binaries-P
 ## Obiettivo
 
 24 giocatori online: **da fare**.
+
+## Livelli di derapata
+
+Fuori dalle prove a tempo i kart hanno tre livelli (blu, arancione, **viola**, come in Retro Rewind) e le moto due (blu e **arancione**). Con l'evento [Frenesia della derapata](Eventi.md#frenesia-della-derapata-leggero) ce n'è uno in più: quattro per i kart, tre per le moto. Il viola dura una volta e mezza un arancione ed è più veloce. Codice: [`DriftCharge.cpp`](../PulsarEngine/Unhinged/Race/DriftCharge.cpp) e [`UltraMiniTurbos.cpp`](../PulsarEngine/Race/UltraMiniTurbos.cpp). Provati offline, online da provare.

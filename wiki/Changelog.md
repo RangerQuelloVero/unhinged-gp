@@ -7,6 +7,8 @@ Le più recenti in alto.
 - Nuova categoria di oggetti [Casuale](Oggetti.md) (Nuvola Fulmine e Sfera casuale), 8% a qualsiasi distanza. Da provare.
 - La [Nuvola Fulmine](Oggetti.md#nuvola-fulmine) dà Mega o Fulmine secondo la posizione: più sei indietro, più è probabile il Mega. Da provare.
 - [Derapata ibrida](Gare-e-online.md) riscritta sul comportamento di Retro Rewind: l'automatica non scivola più di lato e il passaggio alla derapata a mano avviene appena premi il tasto. La telecamera resta come in automatica anche derapando a mano, senza scatto a fine derapata. Da provare.
+- [Derapate](Gare-e-online.md#livelli-di-derapata) con un livello in più: viola per i kart, arancione per le moto. Provate offline, online da provare.
+- Nuovo evento leggero [Frenesia della derapata](Eventi.md#frenesia-della-derapata-leggero): le derapate si caricano 3 volte più in fretta e hanno un livello in più. Provata offline, online da provare.
 
 ## 0.2 (beta), 31/12/2026
 

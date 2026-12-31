@@ -40,7 +40,7 @@ public:
         for(int i = 0; i < PANE_COUNT; ++i) this->SetPaneVisibility(panes[i], panes[i] == pane || (pane != nullptr && strcmp(panes[i], pane) == 0));
     }
 private:
-    static const int PANE_COUNT = 4;
+    static const int PANE_COUNT = 5;
     static const char* const panes[PANE_COUNT];
     void Load() {
         this->hudSlotId = 0;
@@ -49,7 +49,7 @@ private:
     }
 };
 //The layout's names for its pictures
-const char* const CtrlRaceEventIcon::panes[CtrlRaceEventIcon::PANE_COUNT] = { "chara", "crown", "comet", "ice" };
+const char* const CtrlRaceEventIcon::panes[CtrlRaceEventIcon::PANE_COUNT] = { "chara", "crown", "comet", "ice", "frenzy" };
 static Pulsar::UI::CustomCtrlBuilder EVENT_ICON(CtrlRaceEventIcon::Count, CtrlRaceEventIcon::Create);
 
 }//namespace Events
