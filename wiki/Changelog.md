@@ -4,7 +4,7 @@ Le più recenti in alto.
 
 ## 0.3 (beta), 31/12/2026
 
-- Corretto il salvataggio delle impostazioni, che non veniva mai scritto: ora restano dopo aver chiuso il gioco.
+- Corretto il salvataggio delle impostazioni, che non veniva mai scritto (e portava all'errore della memoria di sistema Wii).
 - [Filtri delle gare VS](Gare-e-online.md#filtri-delle-gare-vs): oggetti ed eventi dalle icone, secondo oggetto e giri, anche nelle stanze fra amici. Online da provare.
 - Due nuovi [gusci stradali](Oggetti-nuovi.md#gusci-stradali-24-e-25): seguono il percorso della pista e lasciano sparsi banane (giallo) o funghi (rosa). Primo prototipo, da provare.
 - Tolto l'evento **Kamek**: instabile.

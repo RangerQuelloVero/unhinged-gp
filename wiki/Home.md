@@ -27,6 +27,8 @@ Questa wiki descrive il ramo `main` alla versione **0.3 (beta)**.
 | Bufera (da provare) | da provare | da provare |
 | Tornado, Frenesia della derapata (da provare) | da provare | da provare |
 | Boo e secondo oggetto | sì (secondo oggetto da provare) | da provare |
+| Gusci stradali (da provare) | da provare | da provare |
+| Filtri delle gare VS | sì, solo VS (oggetti provati) | stanze fra amici, da provare |
 | Pioggia di comete (non nel pacchetto distribuito) | sì | sì |
 | Pioggia di oggetti | sì | sperimentale |
 

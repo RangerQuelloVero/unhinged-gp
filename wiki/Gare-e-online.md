@@ -48,4 +48,4 @@ Nelle impostazioni (pagina **Race Filters**, e accanto le due griglie di icone *
 - **Second Item:** la riserva sì o no.
 - **Laps:** 20, 10, 5 o i giri della pista.
 
-Il filtro delle piste non c'è ancora. **Non ancora provati in gioco.** Codice: [`Rules.cpp`](../PulsarEngine/Unhinged/Rules.cpp).
+Nelle schede con le icone, **Salva** salva ed esce dalle impostazioni. Il filtro delle piste non c'è ancora. Il filtro degli oggetti è stato provato offline; **online e il resto sono da provare.** Codice: [`Rules.cpp`](../PulsarEngine/Unhinged/Rules.cpp).
