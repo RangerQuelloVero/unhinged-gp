@@ -29,7 +29,7 @@ In una stanza fra amici l'host sceglie **Gran Premio: tutti contro tutti** o **a
 
 La versione PC traduce insieme al gioco anche il codice online: va compilata con quello di UGP Connection, fatto da `tools/make_pc_payload.py` e incluso nel pacchetto in `UnhingedGP/Binaries-PC/payload.RMCPD00.bin`. Non ancora provata.
 
-Dalla 0.1.1 il pacchetto contiene anche il codice per PC (`UnhingedGP/Binaries-PC`), oggetti nuovi compresi. Per compilarlo dal launcher serve la versione di Bozo Wizard successiva a quella disponibile all'uscita della 0.1.1.
+Dalla 0.1.1 il pacchetto contiene anche il codice per PC (`UnhingedGP/Binaries-PC`), oggetti nuovi compresi. Dalla 0.2 serve Bozo Wizard 0.8.0 o successivo; dopo ogni aggiornamento la versione PC va ricompilata.
 
 ## Obiettivo
 

@@ -2,7 +2,7 @@
 
 Mod per Mario Kart Wii: gare lunghe, eventi casuali in gara e oggetti nuovi. Il motore è [Pulsar](https://github.com/MelgMKW/Pulsar) di MelgMKW (licenza MIT).
 
-Questa wiki descrive il ramo `main` alla versione **0.1.6 (beta)**.
+Questa wiki descrive il ramo `main` alla versione **0.2 (beta)**.
 
 ## Pagine
 
