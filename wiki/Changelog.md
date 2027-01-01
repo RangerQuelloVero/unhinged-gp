@@ -2,7 +2,13 @@
 
 Le più recenti in alto.
 
-## 0.3.3 (beta di prova)
+## 0.3.4 (beta di prova)
+
+- Corretto un altro crash della stessa famiglia di quello della pioggia di oggetti: compariva un oggetto il cui proprietario non ha più i dati del kart (lettura non valida 0x48, PC 0x80591434). Da provare.
+- Corrette le disconnessioni online con tanti oggetti in pista (pioggia di oggetti): gli eventi che non entrano nel pacchetto ora aspettano il successivo, così gli altri non espellono più chi li manda. Da provare.
+- Per giocare online tutti nella stanza devono avere questa stessa versione.
+
+## 0.3.3 (beta di prova), 01/01/2027
 
 - Corretto un blocco del gioco sul Bosco degli Aceri con le piste preparate per le [comete](Eventi.md#pioggia-di-comete-estremo). Nelle gare con le comete quella pista perde le foglie che si sollevano da terra. Provato in Dolphin.
 - Circa 0,6 MB di MEM1 in più in ogni gara: le immagini dei Mii stanno in MEM2. Altri 0,13 MB quando la pioggia di oggetti non è prevista. Vedi [Memoria](Sviluppo.md#memoria). Provato in Dolphin.
