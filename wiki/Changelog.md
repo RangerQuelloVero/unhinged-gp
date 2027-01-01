@@ -2,6 +2,12 @@
 
 Le più recenti in alto.
 
+## 0.3.2 (beta), 01/01/2027
+
+- Corretto un crash con la pioggia di oggetti, quando compariva un oggetto (per esempio un guscio) lasciato da un kart senza illuminazione (lettura non valida, PC 0x80560814). Da provare.
+- [Derapate](Gare-e-online.md#livelli-di-derapata) più veloci da caricare, dal primo livello in poi (circa il 35% di tempo in meno), fuori dalle prove a tempo. La ricarica veloce vale anche con la levetta tirata in basso, non solo verso l'interno della curva. Da provare.
+- Corretto il crash all'apertura del menu online quando si salta la scelta della licenza («Entra subito online») e il Mii della licenza non è più nella console: ora il gioco si avvia normalmente e lascia scegliere un Mii. Da provare.
+
 ## 0.3.1 (beta), 01/01/2027
 
 - [Entrare da un amico](Gare-e-online.md) direttamente dal launcher, da provare.

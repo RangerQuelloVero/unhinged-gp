@@ -19,6 +19,9 @@ static const int ADD = 2;
 static const int STICK_BONUS = 3; //more, with the stick towards the inside of the drift
 static const float STICK_THRESHOLD = 0.4f;
 static const int MT_CHARGE = 270;
+//Outside time trials every level charges faster: 3 a frame, 8 with the stick inwards, in place of 2 and 5
+static const int FAST_ADD = 3;
+static const int FAST_STICK_BONUS = 5;
 //smtCharge needed for levels 3, 4 and 5
 static const int LEVEL_CHARGE[3] = { 300, 550, 800 };
 static const int TURBO_RATE = 3; //times faster during the turbo event
@@ -37,9 +40,11 @@ static int Charge(Kart::Movement& movement) {
     if(state >= maxState) return 0;
 
     const Kart::Status& status = *movement.pointers->kartStatus;
-    int add = ADD;
+    int add = isUnhinged ? FAST_ADD : ADD;
     const float inwards = movement.hopStickX == -1 ? -status.stickX : status.stickX;
-    if(inwards > STICK_THRESHOLD) add += STICK_BONUS;
+    //Outside time trials holding the stick down counts too
+    const bool isDown = isUnhinged && status.stickY < -STICK_THRESHOLD;
+    if(inwards > STICK_THRESHOLD || isDown) add += isUnhinged ? FAST_STICK_BONUS : STICK_BONUS;
     if(isTurbo) add *= TURBO_RATE;
 
     if(state == 1) {

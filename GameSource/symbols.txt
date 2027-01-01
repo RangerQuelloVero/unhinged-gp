@@ -1975,3 +1975,4 @@ Cos__Q23EGG4MathFf = 0x8022f86c
 Update__Q24Kart7PhysicsFbff = 0x805b5170
 decode__Q23EGG6DecompFPUcPUc = 0x80218ba4
 getExpandSize__Q23EGG6DecompFPUc = 0x8021997c
+CopyLightFromKart = 0x805607fc

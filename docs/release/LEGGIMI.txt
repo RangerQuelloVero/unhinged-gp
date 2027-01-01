@@ -1,4 +1,4 @@
-Unhinged GP 0.3.1 (beta)
+Unhinged GP 0.3.2 (beta)
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
@@ -28,6 +28,7 @@ Offline (Grand Prix e Corsa VS)
   - Filtri delle gare VS (Impostazioni, pagine Race Filters, Items, Events):
     oggetti, eventi, secondo oggetto e giri. In stanza valgono quelli dell'host
   - Un livello di derapata in piu': viola per i kart, arancione per le moto
+  - Derapata che carica piu' in fretta, anche con la levetta tirata in basso
 
 Online (server UGP Connection, solo versione europea PAL)
   - 20 giri, eventi casuali e algoritmo degli oggetti a fasce di distanza

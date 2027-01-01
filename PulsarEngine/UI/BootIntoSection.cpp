@@ -70,6 +70,9 @@ SectionId BootIntoSection(const NdevArgsExtractor& extractor) {
     snprintf(bootParams, 17, "-s132 -l%d -p%d", license, controllerOnStrap);
     SystemManager::sInstance->ndevArg = bootParams;
     extractor.ExtractAllArgs();
+    //The game loads the license's Mii above only if the console still has it, and the online menu crashes without one (0x80831184):
+    //boot as usual instead, so that the license select can ask for a new Mii
+    if(section != SECTION_NONE && SectionMgr::sInstance->sectionParams->localPlayerMiis.GetMii(0) == nullptr) section = SECTION_NONE;
     return section;
 }
 kmCall(0x80634f20, BootIntoSection);
