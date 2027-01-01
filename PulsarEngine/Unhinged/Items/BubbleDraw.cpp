@@ -36,6 +36,9 @@ void GXCallDisplayList(const void* list, u32 size);
 }
 
 namespace Unhinged {
+namespace Events {
+void SetDrawingFog(); //FogEvent.cpp
+}
 namespace Items {
 
 static const u32 COLOUR = 0x20E0B099; //green-cyan, 40% see through
@@ -120,6 +123,7 @@ static void DrawSceneThenBubbles(nw4r::g3d::ScnRoot* root) {
     Events::DrawBlizzard(reinterpret_cast<const float(*)[4]>(&camera.cameraMtx));
     if(list == nullptr) BuildSphere();
     SetState();
+    Events::SetDrawingFog();
     DrawBubbles(reinterpret_cast<const float(*)[4]>(&camera.cameraMtx));
     nw4r::g3d::G3DState::Invalidate(0x7ff);
 }

@@ -10,6 +10,7 @@ Unhinged GP as a whole is under the **GNU GPL, version 3 only** ([LICENSE](LICEN
 |---|---|---|
 | Pulsar: engine, `GameSource`, Kamek loader and linker, pack creator | MelgMKW and contributors | MIT, [LICENSE-PULSAR](LICENSE-PULSAR) |
 | Parts of `PulsarEngine/Unhinged/Items/BooGhost.cpp` | mkwcat (mkw-item-expansion) | MIT, [license](PulsarEngine/Unhinged/Items/MKW-ITEM-EXPANSION-LICENSE) |
+| Switching between automatic and manual drift in `PulsarEngine/Unhinged/Race/HybridDrift.cpp`, from [rr-pulsar](https://github.com/Retro-Rewind-Team/rr-pulsar) | Ismy and CLF78, with fixes by Ro (Retro Rewind Team) | GPL-3.0, [LICENSE](LICENSE) |
 | Connection code in `PulsarEngine/Unhinged/Online/` taken from WiiLink WFC | WiiLink | [its own license](PulsarEngine/Unhinged/Online/WIILINK-WFC-LICENSE) |
 
 Programs bundled with the pack creator keep the licenses of their authors.

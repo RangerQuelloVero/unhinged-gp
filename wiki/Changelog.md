@@ -2,7 +2,16 @@
 
 Le più recenti in alto.
 
-## 0.3.4 (beta di prova)
+## 0.3.5 (beta di prova)
+
+- Corretto il crash su Wii e Wii U quando viene lanciato un guscio stradale (in Dolphin non succedeva). Provato su Wii U: 8 giri senza crash, ma non è confermato che in quella gara sia comparso un guscio stradale.
+- Corretta la disconnessione di tutti dalle gare online intorno a 5:56 di cronometro: era un limite del gioco di 6 minuti. Da provare.
+- Corretta la ricarica della derapata: era veloce con la levetta verso l'esterno della curva invece che verso l'interno (kart e moto). Da provare.
+- [Derapata ibrida](Gare-e-online.md): il passaggio fra automatica e manuale ora funziona come in Retro Rewind ([rr-pulsar](https://github.com/Retro-Rewind-Team/rr-pulsar), GPL-3.0). Da provare.
+- Nebbia: si vede circa 1 metro più lontano, e le bolle scudo ora spariscono nella foschia come il resto. Da provare.
+- Per giocare online tutti nella stanza devono avere questa stessa versione.
+
+## 0.3.4 (beta di prova), 01/01/2027
 
 - Corretto un altro crash della stessa famiglia di quello della pioggia di oggetti: compariva un oggetto il cui proprietario non ha più i dati del kart (lettura non valida 0x48, PC 0x80591434). Da provare.
 - Corrette le disconnessioni online con tanti oggetti in pista (pioggia di oggetti): gli eventi che non entrano nel pacchetto ora aspettano il successivo, così gli altri non espellono più chi li manda. Da provare.

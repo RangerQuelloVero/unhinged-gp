@@ -41,7 +41,8 @@ static int Charge(Kart::Movement& movement) {
 
     const Kart::Status& status = *movement.pointers->kartStatus;
     int add = isUnhinged ? FAST_ADD : ADD;
-    const float inwards = movement.hopStickX == -1 ? -status.stickX : status.stickX;
+    //hopStickX is 1 for a drift to the left and -1 for one to the right, the opposite of the stick
+    const float inwards = movement.hopStickX == -1 ? status.stickX : -status.stickX;
     //Outside time trials holding the stick down counts too
     const bool isDown = isUnhinged && status.stickY < -STICK_THRESHOLD;
     if(inwards > STICK_THRESHOLD || isDown) add += isUnhinged ? FAST_STICK_BONUS : STICK_BONUS;

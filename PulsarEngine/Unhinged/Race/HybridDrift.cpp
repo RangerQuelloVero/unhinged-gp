@@ -8,7 +8,10 @@
 #include <Unhinged/Modes.hpp>
 
 //Hybrid drift instead of automatic: who picks automatic drifts on its own until the drift button is pressed,
-//then drifts by hand, with mini turbos, until that drift is over. It behaves like the one of Retro Rewind.
+//then drifts by hand, with mini turbos, until that drift is over.
+//The way of switching between the two comes from Retro Rewind, PulsarEngine/Extra/HybridDrift.cpp of
+//https://github.com/Retro-Rewind-Team/rr-pulsar (GPL-3.0; original code by Ismy and CLF78, with fixes by Ro),
+//changed on 2027-01-01 to apply to local hybrid players only and to keep the camera of automatic drift.
 //Time trials keep the game's automatic drift (ghosts)
 
 namespace Unhinged {
@@ -16,7 +19,7 @@ namespace Race {
 
 static const u32 CPU = 0x1, REAL_LOCAL = 0x2, AUTOMATIC = 0x10, GHOST = 0x40; //Kart::Status::bitfield4
 //Kart::Status::bitfield0
-static const u32 DRIFT_INPUT = 0x4, MANUAL_DRIFT = 0x8, HOP_START = 0x80, HOP = 0x80000, AUTO_DRIFT = 0x10000000;
+static const u32 DRIFT_INPUT = 0x4, HOP_START = 0x80, AUTO_DRIFT = 0x10000000;
 
 //The local players with hybrid drift. Extern for the assembly, which relies on the layout: 8 bytes each
 struct HybridSlot {
@@ -57,10 +60,6 @@ extern "C" void ugpHybridInput(Kart::Status* status) {
         status->bitfield4 &= ~AUTOMATIC;
         status->bitfield0 &= ~AUTO_DRIFT;
     }
-    else if((status->bitfield0 & (MANUAL_DRIFT | HOP)) == 0) status->bitfield4 |= AUTOMATIC;
-
-    //The angle of the automatic drift never builds up: left to grow it makes the kart slide sideways
-    player->pointers.kartMovement->autoDriftAngle = 0.0f;
 
     //the drift sparks follow their own copy of the choice
     Effects::Mgr* effects = Effects::Mgr::sInstance;
@@ -140,6 +139,73 @@ static asmFunc DriftPathFlags() {
 }
 kmCall(0x8057930c, DriftPathFlags);
 kmCall(0x80578dcc, DriftPathFlags);
+
+//Automatic drift comes back when the game ends a drift, not before. Replaces "lwz r0,4(status)" in the two
+//places that do it. Only r0, r12 and cr0 can be used in these hooks
+static asmFunc DriftEndR3() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r3, r0; beq hybrid;
+        lwz r0, 4(r3);
+        blr;
+    hybrid:
+        lwz r0, 0x14(r3);
+        ori r0, r0, 0x10;
+        stw r0, 0x14(r3);
+        lwz r0, 4(r3);
+        blr;
+    )
+}
+kmCall(0x8057dfa8, DriftEndR3);
+
+static asmFunc DriftEndR4() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r4, r0; beq hybrid;
+        lwz r0, 4(r4);
+        blr;
+    hybrid:
+        lwz r0, 0x14(r4);
+        ori r0, r0, 0x10;
+        stw r0, 0x14(r4);
+        lwz r0, 4(r4);
+        blr;
+    )
+}
+kmCall(0x8057e018, DriftEndR4);
+
+//The angle of the automatic drift never builds up: left to grow it makes the kart slide sideways.
+//Replaces the test of the automatic drift flag, which the code after it still needs in cr0
+static asmFunc AutoDriftAngle() {
+    ASM(
+        nofralloc;
+        lis r12, ugpHybrid@ha;
+        addi r12, r12, ugpHybrid@l;
+        lwz r0, 0(r12); cmplw r6, r0; beq hybrid;
+        lwz r0, 8(r12); cmplw r6, r0; beq hybrid;
+        lwz r0, 16(r12); cmplw r6, r0; beq hybrid;
+        lwz r0, 24(r12); cmplw r6, r0; beq hybrid;
+        b test;
+    hybrid:
+        li r0, 0;
+        stw r0, 0x1c8(r3); //autoDriftAngle
+    test:
+        lwz r0, 0x14(r6);
+        rlwinm. r0, r0, 0, 27, 27;
+        blr;
+    )
+}
+kmCall(0x8057e108, AutoDriftAngle);
 
 //The camera of a hybrid player moves like the one of automatic drift, also while drifting by hand: it never
 //swings to the side, so there is nothing for it to snap back from when the drift ends.

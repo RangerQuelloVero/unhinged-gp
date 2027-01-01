@@ -20,6 +20,8 @@
 #include <Unhinged/Items/RoadShell.hpp>
 #include <Unhinged/Modes.hpp>
 
+#pragma pack() //RACEDATA.hpp leaves the packing at 1 byte: a real console crashes on the shells' floats if not aligned
+
 //Road shells: they neither fly straight nor chase anybody, they run along the route of the CPUs, knock over who
 //is in the way and leave items behind. One leaves bananas, the other mushrooms. They are not objects of the game:
 //each is a copy of the model of the green shell, in its own colour, moved by this code.

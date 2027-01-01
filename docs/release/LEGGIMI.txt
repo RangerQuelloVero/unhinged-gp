@@ -1,4 +1,4 @@
-Unhinged GP 0.3.4 (beta di prova)
+Unhinged GP 0.3.5 (beta di prova)
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.

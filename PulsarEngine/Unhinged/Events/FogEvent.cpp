@@ -71,7 +71,7 @@ extern const UIControl* eventIconControl;
 static const float FOG_FAR_START = 20000.0f;
 static const float FOG_FAR_END = 60000.0f;
 static const float FOG_START = 0.0f;
-static const float FOG_END = 2200.0f;
+static const float FOG_END = 2300.0f; //about a metre more than 2200 (100 units)
 static const float RED_START = 2000.0f;
 static const float RED_END = 90000.0f;
 static const float RED_FAR_END = 2000000.0f;
@@ -160,6 +160,15 @@ extern "C" void SetParticleFog(u32 additive) {
     const GameFog* fog = currentFog;
     GXSetFog(fog->type, additive ? black : fog->color, fog->start, fog->end, fog->nearz, fog->farz);
 }
+
+//For what the mod draws itself, which would otherwise show from any distance
+namespace Unhinged {
+namespace Events {
+void SetDrawingFog() {
+    if(eventFogOn) SetParticleFog(0);
+}
+}//namespace Events
+}//namespace Unhinged
 
 //Same, for the materials of the models (item boxes...). Arguments come from nw4r::g3d::detail::LoadMaterial
 extern "C" void SetMaterialFog(u8** material, u8** replacement) {

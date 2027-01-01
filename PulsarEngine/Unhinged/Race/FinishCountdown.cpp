@@ -15,6 +15,10 @@ static const u32 FINISHED = 0x2; //RaceinfoPlayer::stateFlags
 //1 racer left is enough to keep the race open, the game asks for 2
 kmWrite32(0x8053fb00, 0x2c060000); //cmpwi r6, 1 -> cmpwi r6, 0
 
+//Online the game also drops everyone after 6 minutes (the "5:56 disconnection"): never set that flag
+//Same patch as CLF78's Hide and Seek (code by Ro), ble -> b
+kmWrite32(0x8053F478, 0x4800000C);
+
 static u32 ToMs(const Timer& timer) { return (timer.minutes * 60 + timer.seconds) * 1000 + timer.milliseconds; }
 
 u32 GetOnlineRaceEnd() {
