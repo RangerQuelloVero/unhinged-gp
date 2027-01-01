@@ -3,6 +3,7 @@
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <core/egg/Math/Math.hpp>
+#include <Unhinged/Events/ItemRainEvent.hpp>
 #include <Unhinged/Rules.hpp>
 #include <Unhinged/Events/Event.hpp>
 #include <Unhinged/Items/Behaviours.hpp>
@@ -70,6 +71,8 @@ private:
     u32 seed;
 };
 static ItemRainEvent itemRain;
+
+bool IsItemRainInRace() { return Mgr::IsInRace(itemRain); }
 
 //The objects the rain has made, oldest first once the list has gone round. The game reuses them, so one is
 //still ours only if it has been on the road since we made it

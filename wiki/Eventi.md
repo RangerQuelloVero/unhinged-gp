@@ -35,6 +35,8 @@ Da provare. Lo scivolamento non segue la pendenza della strada, e online le bana
 
 Il cielo diventa rosso, una cometa parte ogni terzo di secondo, si schianta sulla strada in punti casuali e lascia il fuoco. Usa le palle di fuoco di Grumble Volcano.
 
+Sul Bosco degli Aceri, nelle gare con le comete, spariscono le foglie che si sollevano da terra: il gioco ha posto per gli effetti di 8 tipi di oggetto per pista, e lì erano già tutti occupati. Prima il fuoco finiva fuori posto e bloccava il gioco. Provato in Dolphin.
+
 Richiede le piste preparate dalla propria copia del gioco (`make_pack.py --courses`), quindi **non è nel pacchetto distribuito**.
 
 ## Tornado (estremo)
@@ -68,7 +70,7 @@ Provata offline, online da provare.
 
 Fino a 8 gruppi da 4 Goomba lungo la pista, che la attraversano avanti e indietro in versi opposti. Sono i Goomba del gioco: fanno andare in testacoda, muoiono se colpiti e dopo un po' tornano. Fuori dall'evento sono nascosti, fermi e senza collisioni. Codice: [`GoombaHordeEvent.cpp`](../PulsarEngine/Unhinged/Events/GoombaHordeEvent.cpp); i percorsi li crea `tools/add_comets.py`.
 
-**Spento per ora:** con i Goomba nelle piste il gioco si blocca caricando la gara successiva (causa non ancora trovata). Le piste vengono preparate senza Goomba (`HORDE_GROUPS = 0` in `tools/add_comets.py`), quindi l'evento non viene sorteggiato.
+**Spento per ora:** con i Goomba nelle piste il gioco si bloccava caricando la gara successiva. La causa erano le comete sul Bosco degli Aceri, non i Goomba: corretta. L'Orda va riprovata prima di riaccenderla. Le piste vengono preparate senza Goomba (`HORDE_GROUPS = 0` in `tools/add_comets.py`), quindi l'evento non viene sorteggiato.
 
 È pensato come evento di intensità media: per ora segue le regole dei leggeri. Da provare (anche memoria su console, altezza sulle piste in pendenza e online). Il loghetto (tre mostriciattoli su verde) è un disegno originale. Come le comete richiede le piste preparate con `make_pack.py --courses`, quindi non è nel pacchetto distribuito.
 

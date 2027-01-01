@@ -41,6 +41,8 @@ CROSSING = 0.7              # of the half width of the road, how far from the mi
 LONGEST_CROSSING = 1200.0   # same, at most
 # KCL types a Goomba can stand on: road, off road, boost, ramps, jump pad, item road, sticky and moving road
 FLOORS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0x13, 0x15, 0x16, 0x17, 0x1D}
+# The Goomba and the Koopa of the Kamek event, which is not in the mod for now: without it they only take memory
+KAMEK = False
 CELL = 2000.0               # size of the squares the floor triangles are sorted in
 
 
@@ -267,19 +269,23 @@ def add_comets(courses, out):
         circuit = temp / "circuit"
         run("extract", courses / "old_mario_gc.szs", "--dest", circuit)
         goomba = GOOMBA if GOOMBA.is_file() else circuit / "kuribo.brres"
-        award = temp / "award"
-        run("extract", courses.parent.parent / "Demo" / "Award.szs", "--dest", award)
-        koopa = KOOPA.read_bytes() if KOOPA.is_file() else make_koopa((award / "nk.brres").read_bytes())
+        koopa = None
+        if KAMEK:
+            award = temp / "award"
+            run("extract", courses.parent.parent / "Demo" / "Award.szs", "--dest", award)
+            koopa = KOOPA.read_bytes() if KOOPA.is_file() else make_koopa((award / "nk.brres").read_bytes())
         for track in tracks:
             files = temp / "track"
             shutil.rmtree(files, ignore_errors=True)
             run("extract", track, "--dest", files)
             shutil.copy(volcano / "VolcanoBall1.brres", files)
-            shutil.copy(goomba, files / "ugp_goomba.brres")
-            (files / "ugp_koopa.brres").write_bytes(koopa)
-            # The horde's Goombas, the game's object with its animation sounds
-            shutil.copy(circuit / "kuribo.brres", files / "kuribo.brres")
-            shutil.copytree(circuit / "brasd" / "kuribo", files / "brasd" / "kuribo", dirs_exist_ok=True)
+            if KAMEK:
+                shutil.copy(goomba, files / "ugp_goomba.brres")
+                (files / "ugp_koopa.brres").write_bytes(koopa)
+            if HORDE_GROUPS:
+                # The horde's Goombas, the game's object with its animation sounds
+                shutil.copy(circuit / "kuribo.brres", files / "kuribo.brres")
+                shutil.copytree(circuit / "brasd" / "kuribo", files / "brasd" / "kuribo", dirs_exist_ok=True)
             shutil.copytree(volcano / "effect" / "VolcanoBall1", files / "effect" / "VolcanoBall1",
                             dirs_exist_ok=True)
             add_to_kmp(files / "course.kmp", zlib.crc32(track.stem.removesuffix("_d").encode()))

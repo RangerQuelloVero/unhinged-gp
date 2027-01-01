@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 718" width="720" height="718" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Memoria MEM1 libera in gara per le 32 piste">
+<rect width="720" height="718" rx="8" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="600" fill="#1a1a1a">MEM1 libera in gara, per pista (MB)</text>
+<text x="20" y="47" font-size="12" fill="#666">Unhinged GP 0.3, 12 corridori, nessun evento. Barra corta = pista pesante</text>
+<text x="182" y="76" font-size="12" text-anchor="end" fill="#555">GCN Waluigi Stadium</text>
+<path d="M190 65h340.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-340.2z" fill="#257de0"/>
+<text x="542.2" y="76" font-size="12" fill="#1a1a1a">2,53</text>
+<text x="182" y="96" font-size="12" text-anchor="end" fill="#555">Bowser&#x27;s Castle</text>
+<path d="M190 85h346.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-346.9z" fill="#257de0"/>
+<text x="548.9" y="96" font-size="12" fill="#1a1a1a">2,58</text>
+<text x="182" y="116" font-size="12" text-anchor="end" fill="#555">Moonview Highway</text>
+<path d="M190 105h350.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-350.3z" fill="#257de0"/>
+<text x="552.3" y="116" font-size="12" fill="#1a1a1a">2,61</text>
+<text x="182" y="136" font-size="12" text-anchor="end" fill="#555">DK Summit</text>
+<path d="M190 125h356.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-356.7z" fill="#257de0"/>
+<text x="558.7" y="136" font-size="12" fill="#1a1a1a">2,65</text>
+<text x="182" y="156" font-size="12" text-anchor="end" fill="#555">Maple Treeway</text>
+<path d="M190 145h360.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-360.3z" fill="#257de0"/>
+<text x="562.3" y="156" font-size="12" fill="#1a1a1a">2,68</text>
+<text x="182" y="176" font-size="12" text-anchor="end" fill="#555">Dry Dry Ruins</text>
+<path d="M190 165h361.5a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-361.5z" fill="#257de0"/>
+<text x="563.5" y="176" font-size="12" fill="#1a1a1a">2,69</text>
+<text x="182" y="196" font-size="12" text-anchor="end" fill="#555">Toad&#x27;s Factory</text>
+<path d="M190 185h362.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-362.7z" fill="#257de0"/>
+<text x="564.7" y="196" font-size="12" fill="#1a1a1a">2,70</text>
+<text x="182" y="216" font-size="12" text-anchor="end" fill="#555">Wario&#x27;s Gold Mine</text>
+<path d="M190 205h363.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-363.8z" fill="#257de0"/>
+<text x="565.8" y="216" font-size="12" fill="#1a1a1a">2,70</text>
+<text x="182" y="236" font-size="12" text-anchor="end" fill="#555">Grumble Volcano</text>
+<path d="M190 225h367.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-367.7z" fill="#257de0"/>
+<text x="569.7" y="236" font-size="12" fill="#1a1a1a">2,73</text>
+<text x="182" y="256" font-size="12" text-anchor="end" fill="#555">Coconut Mall</text>
+<path d="M190 245h369.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-369.7z" fill="#257de0"/>
+<text x="571.7" y="256" font-size="12" fill="#1a1a1a">2,75</text>
+<text x="182" y="276" font-size="12" text-anchor="end" fill="#555">GBA Shy Guy Beach</text>
+<path d="M190 265h373.7a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-373.7z" fill="#257de0"/>
+<text x="575.7" y="276" font-size="12" fill="#1a1a1a">2,78</text>
+<text x="182" y="296" font-size="12" text-anchor="end" fill="#555">GCN Peach Beach</text>
+<path d="M190 285h375.0a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-375.0z" fill="#257de0"/>
+<text x="577.0" y="296" font-size="12" fill="#1a1a1a">2,79</text>
+<text x="182" y="316" font-size="12" text-anchor="end" fill="#555">SNES Ghost Valley 2</text>
+<path d="M190 305h377.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-377.3z" fill="#257de0"/>
+<text x="579.3" y="316" font-size="12" fill="#1a1a1a">2,80</text>
+<text x="182" y="336" font-size="12" text-anchor="end" fill="#555">Koopa Cape</text>
+<path d="M190 325h381.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-381.9z" fill="#257de0"/>
+<text x="583.9" y="336" font-size="12" fill="#1a1a1a">2,84</text>
+<text x="182" y="356" font-size="12" text-anchor="end" fill="#555">N64 Sherbet Land</text>
+<path d="M190 345h386.2a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-386.2z" fill="#257de0"/>
+<text x="588.2" y="356" font-size="12" fill="#1a1a1a">2,87</text>
+<text x="182" y="376" font-size="12" text-anchor="end" fill="#555">DS Desert Hills</text>
+<path d="M190 365h386.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-386.9z" fill="#257de0"/>
+<text x="588.9" y="376" font-size="12" fill="#1a1a1a">2,87</text>
+<text x="182" y="396" font-size="12" text-anchor="end" fill="#555">GCN DK Mountain</text>
+<path d="M190 385h386.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-386.9z" fill="#257de0"/>
+<text x="588.9" y="396" font-size="12" fill="#1a1a1a">2,87</text>
+<text x="182" y="416" font-size="12" text-anchor="end" fill="#555">Daisy Circuit</text>
+<path d="M190 405h387.0a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-387.0z" fill="#257de0"/>
+<text x="589.0" y="416" font-size="12" fill="#1a1a1a">2,88</text>
+<text x="182" y="436" font-size="12" text-anchor="end" fill="#555">DS Peach Gardens</text>
+<path d="M190 425h394.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-394.3z" fill="#257de0"/>
+<text x="596.3" y="436" font-size="12" fill="#1a1a1a">2,93</text>
+<text x="182" y="456" font-size="12" text-anchor="end" fill="#555">DS Delfino Square</text>
+<path d="M190 445h396.4a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-396.4z" fill="#257de0"/>
+<text x="598.4" y="456" font-size="12" fill="#1a1a1a">2,94</text>
+<text x="182" y="476" font-size="12" text-anchor="end" fill="#555">Mario Circuit</text>
+<path d="M190 465h400.1a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-400.1z" fill="#257de0"/>
+<text x="602.1" y="476" font-size="12" fill="#1a1a1a">2,97</text>
+<text x="182" y="496" font-size="12" text-anchor="end" fill="#555">GBA Bowser Castle 3</text>
+<path d="M190 485h401.5a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-401.5z" fill="#257de0"/>
+<text x="603.5" y="496" font-size="12" fill="#1a1a1a">2,98</text>
+<text x="182" y="516" font-size="12" text-anchor="end" fill="#555">N64 Bowser&#x27;s Castle</text>
+<path d="M190 505h402.1a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-402.1z" fill="#257de0"/>
+<text x="604.1" y="516" font-size="12" fill="#1a1a1a">2,99</text>
+<text x="182" y="536" font-size="12" text-anchor="end" fill="#555">N64 DK&#x27;s Jungle Parkway</text>
+<path d="M190 525h406.4a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-406.4z" fill="#257de0"/>
+<text x="608.4" y="536" font-size="12" fill="#1a1a1a">3,02</text>
+<text x="182" y="556" font-size="12" text-anchor="end" fill="#555">Rainbow Road</text>
+<path d="M190 545h408.0a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-408.0z" fill="#257de0"/>
+<text x="610.0" y="556" font-size="12" fill="#1a1a1a">3,03</text>
+<text x="182" y="576" font-size="12" text-anchor="end" fill="#555">GCN Mario Circuit</text>
+<path d="M190 565h410.5a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-410.5z" fill="#257de0"/>
+<text x="612.5" y="576" font-size="12" fill="#1a1a1a">3,05</text>
+<text x="182" y="596" font-size="12" text-anchor="end" fill="#555">Mushroom Gorge</text>
+<path d="M190 585h413.4a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-413.4z" fill="#257de0"/>
+<text x="615.4" y="596" font-size="12" fill="#1a1a1a">3,07</text>
+<text x="182" y="616" font-size="12" text-anchor="end" fill="#555">Luigi Circuit</text>
+<path d="M190 605h414.0a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-414.0z" fill="#257de0"/>
+<text x="616.0" y="616" font-size="12" fill="#1a1a1a">3,07</text>
+<text x="182" y="636" font-size="12" text-anchor="end" fill="#555">Moo Moo Meadows</text>
+<path d="M190 625h414.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-414.8z" fill="#257de0"/>
+<text x="616.8" y="636" font-size="12" fill="#1a1a1a">3,08</text>
+<text x="182" y="656" font-size="12" text-anchor="end" fill="#555">DS Yoshi Falls</text>
+<path d="M190 645h427.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-427.9z" fill="#257de0"/>
+<text x="629.9" y="656" font-size="12" fill="#1a1a1a">3,18</text>
+<text x="182" y="676" font-size="12" text-anchor="end" fill="#555">N64 Mario Raceway</text>
+<path d="M190 665h427.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-427.9z" fill="#257de0"/>
+<text x="629.9" y="676" font-size="12" fill="#1a1a1a">3,18</text>
+<text x="182" y="696" font-size="12" text-anchor="end" fill="#555">SNES Mario Circuit 3</text>
+<path d="M190 685h436.0a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-436.0z" fill="#257de0"/>
+<text x="638.0" y="696" font-size="12" fill="#1a1a1a">3,24</text>
+</svg>

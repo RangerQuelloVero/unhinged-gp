@@ -2,6 +2,16 @@
 
 Le più recenti in alto.
 
+## 0.3.3 (beta di prova)
+
+- Corretto un blocco del gioco sul Bosco degli Aceri con le piste preparate per le [comete](Eventi.md#pioggia-di-comete-estremo). Nelle gare con le comete quella pista perde le foglie che si sollevano da terra. Provato in Dolphin.
+- Circa 0,6 MB di MEM1 in più in ogni gara: le immagini dei Mii stanno in MEM2. Altri 0,13 MB quando la pioggia di oggetti non è prevista. Vedi [Memoria](Sviluppo.md#memoria). Provato in Dolphin.
+- La bolla scudo viene calcolata una volta sola e non a ogni fotogramma: la pioggia di oggetti pesa molto meno sul processore. Provato in Dolphin.
+- Le piste preparate per le comete non contengono più i modelli di Goomba e Koopa finché i loro eventi sono spenti.
+- Gli effetti del fuoco delle comete si caricano solo nelle gare in cui l'evento è previsto: meno memoria usata nelle altre. Provato in Dolphin.
+- Altri 3,2 MB di MEM1 liberi: i modelli dei kart stanno in MEM2. In Dolphin nessuna differenza importante; su una Wii vera, dove MEM2 è più lenta, **non è ancora stato provato**. Online provato solo su un server locale, con 2-4 kart.
+- Per giocare online tutti nella stanza devono avere questa stessa versione.
+
 ## 0.3.2 (beta), 01/01/2027
 
 - Corretto un crash con la pioggia di oggetti, quando compariva un oggetto (per esempio un guscio) lasciato da un kart senza illuminazione (lettura non valida, PC 0x80560814). Da provare.

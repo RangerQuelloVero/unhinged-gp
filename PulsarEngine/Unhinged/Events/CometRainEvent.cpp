@@ -1,5 +1,6 @@
 #include <kamek.hpp>
 #include <MarioKartWii/Archive/ArchiveMgr.hpp>
+#include <MarioKartWii/Effect/EffectMgr.hpp>
 #include <MarioKartWii/KMP/KMPManager.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
@@ -64,16 +65,62 @@ static CometRainEvent cometRain;
 
 float GetRedSkyStrength() { return cometRain.GetStrength(); }
 
+//Maple Treeway's leaves rising from the ground, only decoration. The game has room for the effects of 8 kinds of
+//objects per track and does not check: that track already has 8, so with the comets these leave their place to the fire
+static const u16 RISING_LEAVES = 753; //EnvKarehaUp
+static GOBJ* removedLeaves;
+static u16 leavesPresence;
+
 //Done before the game creates the objects of the track: without this event the comets are not created at all
 void PrepareComets() {
+    removedLeaves = nullptr;
     const KMP::GOBJSection* section = KMP::Manager::sInstance->gobjSection;
     if(section == nullptr || ArchiveMgr::sInstance->GetFile(ARCHIVE_HOLDER_COURSE, "comets.bin") == nullptr) return;
     const u16 presence = Mgr::IsInRace(cometRain) ? 63 : 0; //63 is what tools/add_comets.py writes
     for(int i = 0; i < section->pointCount; ++i) {
         GOBJ& object = *section->holdersArray[i]->raw;
         if(static_cast<u16>(object.settings[4]) == COMET_MAGIC) object.presenceFlags = presence;
+        else if(object.objID == RISING_LEAVES && presence != 0 && removedLeaves == nullptr) { //there is only one
+            removedLeaves = &object;
+            leavesPresence = object.presenceFlags;
+            object.presenceFlags = 0;
+        }
     }
 }
+
+//The game loads the effects of every kind of object in the course file, even of those it has not created.
+//The ones left out above are hidden from it: the fire without the comets, the rising leaves with them
+static void LoadRaceEffects(Effects::Mgr& mgr) {
+    static const u16 HIDDEN = 0xFFFF; //not 0, which the game gives to the names it does not know
+    const KMP::GOBJSection* section = KMP::Manager::sInstance->gobjSection;
+    const int count = section != nullptr ? section->pointCount : 0;
+    u16 cometId = 0;
+    for(int i = 0; i < count; ++i) {
+        GOBJ& object = *section->holdersArray[i]->raw;
+        if(static_cast<u16>(object.settings[4]) != COMET_MAGIC || object.presenceFlags != 0) continue;
+        cometId = object.objID;
+        object.objID = HIDDEN;
+    }
+    u16 leavesId = 0;
+    if(removedLeaves != nullptr) {
+        leavesId = removedLeaves->objID;
+        removedLeaves->objID = HIDDEN;
+    }
+
+    mgr.LoadRaceEffects();
+
+    //The course file as it was, a restart reads it again
+    for(int i = 0; i < count; ++i) {
+        GOBJ& object = *section->holdersArray[i]->raw;
+        if(static_cast<u16>(object.settings[4]) == COMET_MAGIC && object.objID == HIDDEN) object.objID = cometId;
+    }
+    if(removedLeaves != nullptr) {
+        removedLeaves->objID = leavesId;
+        removedLeaves->presenceFlags = leavesPresence;
+        removedLeaves = nullptr;
+    }
+}
+kmCall(0x8055461c, LoadRaceEffects);
 
 static float Fraction(u32 value) { return static_cast<float>(value >> 16) / 65536.0f; } //0 to 1
 

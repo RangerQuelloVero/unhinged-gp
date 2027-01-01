@@ -1655,6 +1655,7 @@ DecidePrivateTeams__Q25RKNet13SELECTHandlerFRUi = 0x80662588
 __ct__Q23EGG14EffectResourceFPvPv = 0x80225c98
 sInstance__Q27Effects3Mgr = 0x809c21d0
 Reset__Q27Effects3MgrFv = 0x8067b8f0
+LoadRaceEffects__Q27Effects3MgrFv = 0x8067bb34
 Update__10EffectsMgrFv = 0x8067cb88
 
 #EffectsPlayer
@@ -1962,6 +1963,7 @@ GetSpeed__Q24Kart4LinkCFv = 0x80590d08
 FrSqrt__Q23EGG4MathFf = 0x8022f85c
 GetPosition__Q24Kart4LinkCFv = 0x8059020c
 CreateItemDirect__Q24Item7ManagerF9ItemObjIdRC4Vec3RC4Vec3Ui = 0x80799fbc
+MiiRenderMgrCreateTextures = 0x8077f6e4
 VolcanoBallSpawnerUpdate = 0x806e3920
 KuriboUpdate = 0x806db5b0
 LoadWithAnm__13ModelDirectorFPCcRQ34nw4r3g3d7ResFileP5Light = 0x8055c0e8
