@@ -2,10 +2,12 @@
 
 Le più recenti in alto.
 
-## 0.3.5 (beta di prova)
+## 0.3.5, 01/01/2027
+
+Versione predefinita per tutti: contiene anche le novità delle beta 0.3.3 e 0.3.4. Giocata online con i kart nella seconda memoria. Difetto noto: online un oggetto raccolto può risultare preso da più giocatori, e alcune collisioni arrivano in ritardo.
 
 - Corretto il crash su Wii e Wii U quando viene lanciato un guscio stradale (in Dolphin non succedeva). Provato su Wii U: 8 giri senza crash, ma non è confermato che in quella gara sia comparso un guscio stradale.
-- Corretta la disconnessione di tutti dalle gare online intorno a 5:56 di cronometro: era un limite del gioco di 6 minuti. Da provare.
+- Corretta la disconnessione di tutti dalle gare online intorno a 5:56 di cronometro: era un limite del gioco di 6 minuti. Le gare online ora finiscono.
 - Corretta la ricarica della derapata: era veloce con la levetta verso l'esterno della curva invece che verso l'interno (kart e moto). Da provare.
 - [Derapata ibrida](Gare-e-online.md): il passaggio fra automatica e manuale ora funziona come in Retro Rewind ([rr-pulsar](https://github.com/Retro-Rewind-Team/rr-pulsar), GPL-3.0). Da provare.
 - Nebbia: si vede circa 1 metro più lontano, e le bolle scudo ora spariscono nella foschia come il resto. Da provare.
