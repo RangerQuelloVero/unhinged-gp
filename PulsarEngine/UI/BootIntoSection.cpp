@@ -6,6 +6,7 @@
 #include <MarioKartWii/UI/Section/SectionMgr.hpp>
 #include <MarioKartWii/System/NdevArgsExtractor.hpp>
 #include <Settings/Settings.hpp>
+#include <Unhinged/Online/FriendJoin.hpp>
 
 namespace Pulsar {
 //Implements the boot into wiimmfi setting
@@ -55,6 +56,15 @@ SectionId BootIntoSection(const NdevArgsExtractor& extractor) {
                 //section = SECTION_SINGLE_PLAYER_FROM_MENU;
                 license = bootSetting - 1;
             }
+        }
+    }
+    //A launcher asking to enter a friend's room wins over the setting
+    const u8 joinLicense = Unhinged::Online::TakeJoinRequest();
+    if(joinLicense != 0) {
+        const RKSYS::Mgr* rksysMgr = RKSYS::Mgr::sInstance;
+        if(rksysMgr->CheckLicenseMagic(joinLicense - 1) && rksysMgr->licenses[joinLicense - 1].createID.miiId != 0) {
+            section = SECTION_P1_WIFI;
+            license = joinLicense - 1;
         }
     }
     snprintf(bootParams, 17, "-s132 -l%d -p%d", license, controllerOnStrap);

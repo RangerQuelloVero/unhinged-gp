@@ -25,6 +25,15 @@ In una stanza fra amici l'host sceglie **Gran Premio: tutti contro tutti** o **a
 - Gare provate in due fra Dolphin, e fra Dolphin e la build PC, sul server usato prima; su UGP Connection finora è provato l'accesso. L'algoritmo degli oggetti online è stato provato con cubi simulati dal codice di prova.
 - Disponibili: 20 giri, eventi estremi uguali per tutti, [algoritmo degli oggetti](Oggetti.md), [pioggia di oggetti](Eventi.md) (sperimentale). Attivati nel codice nella 0.1.4 e da provare: oggetti nuovi, scelta inside/outside, ghiaccio, derapata ibrida.
 
+## Entrare da un amico
+
+Un launcher può far partire il gioco e portarti direttamente nella stanza privata di un amico: si apre la licenza indicata, si va online, si apre il menu amici e il gioco fa da solo «Entra». Codice: [`FriendJoin.cpp`](../PulsarEngine/Unhinged/Online/FriendJoin.cpp). Stesse regole di HNS Plus. Scritto ma **non ancora provato**.
+
+- Il codice amico di chi ospita deve essere nella tua lista (lo aggiunge il launcher).
+- Chi ospita tiene Open Host attivo (tasto + nel menu amici o nella stanza) oppure ti ha aggiunto a sua volta.
+- La richiesta vale una volta; dopo 30 secondi senza stanza si resta sul menu amici. Solo PAL.
+- Il launcher la scrive in `shared2/Pulsar/UnhingedGP/join.bin`: 64 byte, big endian, `UGJ1`, licenza 1-4, codice amico, FNV-1a dei primi 16 byte.
+
 ## PC (WiiCompiled)
 
 La versione PC traduce insieme al gioco anche il codice online: va compilata con quello di UGP Connection, fatto da `tools/make_pc_payload.py` e incluso nel pacchetto in `UnhingedGP/Binaries-PC/payload.RMCPD00.bin`. Non ancora provata.

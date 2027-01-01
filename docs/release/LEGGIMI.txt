@@ -1,4 +1,4 @@
-Unhinged GP 0.3 (beta)
+Unhinged GP 0.3.1 (beta)
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
@@ -31,6 +31,8 @@ Offline (Grand Prix e Corsa VS)
 
 Online (server UGP Connection, solo versione europea PAL)
   - 20 giri, eventi casuali e algoritmo degli oggetti a fasce di distanza
+  - Entrare direttamente nella stanza di un amico da un invito Discord, con il
+    launcher Bozo Wizard (da provare)
   - Oggetti nuovi, secondo oggetto, derapata ibrida e scelta inside/outside
   - Le novita' di questa versione online sono ancora da provare
   - Nessun limite di durata: quando il primo arriva, gli altri hanno 5 minuti

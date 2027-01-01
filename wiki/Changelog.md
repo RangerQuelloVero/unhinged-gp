@@ -2,6 +2,10 @@
 
 Le più recenti in alto.
 
+## 0.3.1 (beta), 01/01/2027
+
+- [Entrare da un amico](Gare-e-online.md) direttamente dal launcher, da provare.
+
 ## 0.3 (beta), 31/12/2026
 
 - Corretto il salvataggio delle impostazioni, che non veniva mai scritto (e portava all'errore della memoria di sistema Wii).
@@ -35,7 +39,6 @@ Le più recenti in alto.
 ## 0.1.6 (beta), 30/12/2026
 
 - Online la gara non ha più limiti di durata e non si chiude quando resta un solo pilota: dal primo arrivo parte un conto alla rovescia di 5 minuti.
-
 ## 0.1.5 (beta), 30/12/2026
 
 - Corretto il crash a inizio gara nella versione WiiCompiled fatta da Bozo Wizard.
