@@ -46,7 +46,8 @@ Cose da sapere
   - L'evento Kamek e' stato tolto perche' instabile.
 
 Crediti
-  Motore: Pulsar di MelgMKW (licenza MIT, vedi LICENSE.txt).
+  Unhinged GP: RangerQuelloVero (licenza GPL-3, vedi LICENSE.txt e NOTICE.md).
+  Motore: Pulsar di MelgMKW (licenza MIT, vedi LICENSE-PULSAR.txt).
   Parti del Boo (kart trasparente e collisioni) da mkw-item-expansion di mkwcat
   (licenza MIT, vedi MKW-ITEM-EXPANSION-LICENSE.txt).
   Online communications credit to WiiLink WFC - https://wfc.wiilink.ca

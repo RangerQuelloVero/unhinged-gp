@@ -2,7 +2,7 @@
 
 Mod per Mario Kart Wii: gare lunghe (20 giri), eventi casuali in gara, oggetti nuovi e, come obiettivo, 24 giocatori online.
 
-Il motore è [Pulsar](https://github.com/MelgMKW/Pulsar) di MelgMKW (licenza MIT, vedi `LICENSE`; il suo README è in `docs/PULSAR.md`).
+Il motore è [Pulsar](https://github.com/MelgMKW/Pulsar) di MelgMKW (licenza MIT, vedi `LICENSE-PULSAR`; il suo README è in `docs/PULSAR.md`).
 Le modifiche di Unhinged GP stanno in `PulsarEngine/Unhinged/`.
 
 ## Compilare
@@ -42,3 +42,7 @@ La licenza gratuita non compila per `gekko` (il processore del Wii), quindi usia
 Nel repository non vanno mai file del gioco (ISO, WBFS, tracce originali) né il compilatore.
 
 Online communications credit to WiiLink WFC - https://wfc.wiilink.ca
+
+## Licenza e crediti
+
+Unhinged GP è di **RangerQuelloVero**, sotto [GPL-3](LICENSE). Chi distribuisce una mod con questo codice deve citare RangerQuelloVero e pubblicare tutto il sorgente con la stessa licenza. Dicitura esatta, condizioni e crediti agli altri autori sono in [NOTICE.md](NOTICE.md).

@@ -38,6 +38,8 @@ def main():
         archive.write(PC_PAYLOAD, "UnhingedGP/Binaries-PC/payload.RMCPD00.bin")
         archive.write(ROOT / "docs" / "release" / "LEGGIMI.txt", "LEGGIMI.txt")
         archive.write(ROOT / "LICENSE", "LICENSE.txt")
+        archive.write(ROOT / "LICENSE-PULSAR", "LICENSE-PULSAR.txt")
+        archive.write(ROOT / "NOTICE.md", "NOTICE.md")
         archive.write(ROOT / "PulsarEngine/Unhinged/Items/MKW-ITEM-EXPANSION-LICENSE", "MKW-ITEM-EXPANSION-LICENSE.txt")
         archive.write(ROOT / "PulsarEngine/Unhinged/Online/WIILINK-WFC-LICENSE", "WIILINK-WFC-LICENSE.txt")
     print(target, target.stat().st_size, "bytes")
