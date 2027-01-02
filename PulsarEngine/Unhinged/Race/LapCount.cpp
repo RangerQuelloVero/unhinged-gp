@@ -7,10 +7,25 @@
 namespace Unhinged {
 namespace Race {
 
-u8 GetRaceLapCount(u8 trackLaps) {
+static const u32 MAX_HIDDEN_LAPS = 5;
+static const u32 SHORTEST_WITH_HIDDEN = 10; //shorter races keep the game's counter, which would give it away
+
+u8 GetShownLapCount(u8 trackLaps) {
     const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
     if(!IsUnhingedRace(mode)) return trackLaps; //time trials and ghosts keep the track's laps
     return Rules::GetLaps(); //20 unless the settings say otherwise
+}
+
+bool HasHiddenLaps(u8 shownLaps) {
+    const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
+    return IsUnhingedRace(mode) && shownLaps >= SHORTEST_WITH_HIDDEN;
+}
+
+u8 GetRaceLapCount(u8 trackLaps) {
+    const u8 shown = GetShownLapCount(trackLaps);
+    if(!HasHiddenLaps(shown)) return shown;
+    //from the seed of the race: online every console adds the same
+    return shown + Hash(GetRaceSeed() + 0x1a95) % (MAX_HIDDEN_LAPS + 1);
 }
 
 //The game only accepts 1 to 9 laps and falls back to 3: raise the limit to 99 (cmplwi r0, 8 -> 98).

@@ -10,6 +10,8 @@ Codice in [`PulsarEngine/Unhinged/Events/`](../PulsarEngine/Unhinged/Events/). U
 - Raramente (**1 gara su 20**) gli eventi sono **6**: le pause scendono a 1 giro e due estremi non sono mai di fila.
 - Pausa di norma di **2 giri**, fino a 4. Con 5 eventi la gara è piena, quindi una pausa è di **1 giro** (mai tra due estremi), per non avere sempre gli stessi giri.
 - Al massimo 2 estremi di fila.
+- **Coppie:** un evento leggero su 3 ne porta con sé un secondo, sugli stessi giri: la Frenesia della derapata insieme alla Pioggia di oggetti o all'Orda di Goomba. Mai Pioggia e Orda insieme, e gli estremi sono sempre da soli. Si vedono due loghetti.
+- **Giri nascosti:** nei [giri a sorpresa](Gare-e-online.md#20-giri) ci sono al massimo 2 eventi in più, di 2 giri (o 1 se la gara finisce), con un giro di pausa fra loro. Mai sull'ultimo giro vero.
 - Per risparmiare memoria, gli eventi della gara si decidono al caricamento e si carica solo quello che serve. Ogni evento ha un costo: **niente** (Nebbia, Bufera, Tornado, Frenesia derapa, Pioggia di oggetti: possono uscire in ogni gara), **poco** (Comete, Orda di Goomba) o **tanto** (nessuno per ora). In una gara il costo arriva al massimo a 2. Un evento forzato dalla finestra di sviluppo va scelto prima che la gara si carichi.
 - Nella stessa gara un evento non si ripete finché ce n'è uno della stessa intensità non ancora uscito, e mai due volte di fila.
 - L'entrata è graduale (circa 3 secondi), l'uscita pure (circa 2).

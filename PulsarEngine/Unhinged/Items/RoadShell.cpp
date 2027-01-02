@@ -11,6 +11,7 @@
 #include <MarioKartWii/Kart/KartMovement.hpp>
 #include <MarioKartWii/Kart/KartPlayer.hpp>
 #include <MarioKartWii/Kart/KartStatus.hpp>
+#include <MarioKartWii/Input/ControllerHolder.hpp>
 #include <MarioKartWii/KMP/KMPManager.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
@@ -22,7 +23,8 @@
 
 #pragma pack() //RACEDATA.hpp leaves the packing at 1 byte: a real console crashes on the shells' floats if not aligned
 
-//Road shells: they neither fly straight nor chase anybody, they run along the route of the CPUs, knock over who
+//Road shells: they neither fly straight nor chase anybody, they run along the route of the CPUs, forwards or, thrown
+//with the stick held back, the other way round, knock over who
 //is in the way and leave items behind. One leaves bananas, the other mushrooms. They are not objects of the game:
 //each is a copy of the model of the green shell, in its own colour, moved by this code.
 //Online every console moves its own copy, but all of them from the position and the point of the route that the
@@ -43,10 +45,10 @@ struct KindInfo {
     u8 red, green, blue; //of 100: what the green of the shell turns into
 };
 static const KindInfo KINDS[KIND_COUNT] = {
-    //the bananas start far ahead, not to trip who threw the shell; the mushrooms at once and close together,
+    //the bananas start far ahead, not to trip who threw the shell; the mushrooms sooner and close together,
     //so that they are for who threw it before anybody else
     { BANANA, 12, 90, 18, 100, 100, 85, 15 },
-    { MUSHROOM, 6, 12, 14, 40, 100, 25, 60 },
+    { MUSHROOM, 6, 36, 14, 40, 100, 25, 60 },
 };
 
 static const int PER_KIND = 3; //on the road at once, a fourth is not thrown
@@ -56,6 +58,8 @@ static const float HIT_RADIUS = 170.0f;
 static const float SCALE = 1.3f;
 static const float LIFT = 40.0f;
 static const float DROP_HEIGHT = 120.0f;
+static const float STICK_BACK = -0.4f;
+static const u8 FLICK_DOWN = 2; //d-pad or flick of the controller, as for a banana
 static const u32 IN_A_BULLET = 0x8000000; //bit of Kart::Status::bitfield2
 static const int MAX_PLAYERS = 24;
 
@@ -70,6 +74,7 @@ struct Shell {
     u8 owner;
     u8 dropped;
     bool isOut;
+    bool backwards;
 };
 static Shell shells[KIND_COUNT][PER_KIND];
 static Pulsar::Network::PulShellThrow sent[2]; //the last throw of each local player
@@ -161,8 +166,28 @@ static u32 NextPoint(const KMP::ENPTSection& route, u32 index) {
     return (index + 1) % count;
 }
 
+static u32 PreviousPoint(const KMP::ENPTSection& route, u32 index) {
+    const u32 count = route.pointCount;
+    if(route.holdersArray[index]->prevCount != 0) {
+        const u32 previous = route.holdersArray[index]->prevLinks[0];
+        if(previous < count) return previous;
+    }
+    return (index + count - 1) % count;
+}
+
+static u32 FollowingPoint(const KMP::ENPTSection& route, u32 index, bool backwards) {
+    return backwards ? PreviousPoint(route, index) : NextPoint(route, index);
+}
+
+//Holding back while using it, with the stick, the d-pad or the controller
+static bool IsThrownBack(u8 playerId) {
+    if(Kart::Manager::sInstance->players[playerId]->pointers.kartStatus->stickY < STICK_BACK) return true;
+    const Input::RealControllerHolder* holder = Raceinfo::sInstance->players[playerId]->realControllerHolder;
+    return holder != nullptr && holder->inputStates[0].motionControlFlick == FLICK_DOWN;
+}
+
 //Puts a shell on the road. The same arguments give the same run on every console
-static bool Start(Kind kind, u8 owner, const Vec3& position, u16 target, u8 serial) {
+static bool Start(Kind kind, u8 owner, const Vec3& position, u16 target, u8 serial, bool backwards) {
     Shell* shell = nullptr;
     for(int i = 0; i < PER_KIND && shell == nullptr; ++i) {
         if(!shells[kind][i].isOut && shells[kind][i].model != nullptr) shell = &shells[kind][i];
@@ -180,6 +205,7 @@ static bool Start(Kind kind, u8 owner, const Vec3& position, u16 target, u8 seri
     shell->seed = Hash((owner << 16) | (kind << 8) | serial) + GetRaceSeed();
     shell->dropped = 0;
     shell->isOut = true;
+    shell->backwards = backwards;
     shell->model->ToggleVisible(true);
     return true;
 }
@@ -206,22 +232,22 @@ static void Throw(Kind kind, u8 owner) {
         }
     }
     const Vec3& closest = route->holdersArray[nearest]->raw->position;
-    if((closest.x - start.x) * mtx.mtx[0][2] + (closest.z - start.z) * mtx.mtx[2][2] < 0.0f) {
-        nearest = NextPoint(*route, nearest); //it is behind the kart
-    }
+    const bool backwards = Raceinfo::sInstance->players[owner]->realControllerHolder != nullptr && IsThrownBack(owner);
+    const bool isBehind = (closest.x - start.x) * mtx.mtx[0][2] + (closest.z - start.z) * mtx.mtx[2][2] < 0.0f;
+    if(isBehind != backwards) nearest = FollowingPoint(*route, nearest, backwards); //on the wrong side of the kart
 
     const bool online = IsOnlineRace(Racedata::sInstance->racesScenario.settings.gamemode);
     const int slot = online ? SlotOf(owner) : 0;
     if(slot >= 2) return;
     u8 serial = sent[slot].serial + 1;
     if(serial == 0) serial = 1;
-    if(!Start(kind, owner, start, nearest, serial) || !online) return;
+    if(!Start(kind, owner, start, nearest, serial, backwards) || !online) return;
 
     Pulsar::Network::PulShellThrow& message = sent[slot];
     message.race = RaceTag();
     message.kind = kind;
     message.target = nearest;
-    message.padding = 0;
+    message.backwards = backwards;
     message.x = start.x;
     message.y = start.y;
     message.z = start.z;
@@ -249,7 +275,7 @@ static void Receive(const KMP::ENPTSection& route) {
         position.x = message.x;
         position.y = message.y;
         position.z = message.z;
-        Start(static_cast<Kind>(message.kind), id, position, message.target, message.serial);
+        Start(static_cast<Kind>(message.kind), id, position, message.target, message.serial, message.backwards != 0);
     }
 }
 
@@ -263,7 +289,7 @@ static void Move(Shell& shell, const KMP::ENPTSection& route) {
         const float squared = x * x + y * y + z * z;
         if(squared <= step * step) {
             shell.position = point;
-            shell.target = NextPoint(route, shell.target);
+            shell.target = FollowingPoint(route, shell.target, shell.backwards);
             if(squared > 1.0f) step -= 1.0f / EGG::Math::FrSqrt(squared);
             continue;
         }

@@ -130,7 +130,9 @@ kmCall(0x8058d6b8, SetDamageUnlessShielded);
 
 //Lightning shrinks before it damages, so it needs its own check
 static u32 ApplyLightningUnlessShielded(Kart::Movement* movement) {
-    if(IsProtected(movement->GetPlayerIdx())) return 0; //as for karts which are immune
+    //the shield stops it, and it passes through a Boo's ghost: no shrinking, no spin and the item stays
+    const u8 id = movement->GetPlayerIdx();
+    if(IsProtected(id) || GhostFramesLeft(id) > 0) return 0; //as for karts which are immune
     return movement->ApplyLightning();
 }
 kmCall(0x80798790, ApplyLightningUnlessShielded);

@@ -1,5 +1,9 @@
 #include <kamek.hpp>
 #include <MarioKartWii/Item/ItemManager.hpp>
+#include <MarioKartWii/Kart/KartManager.hpp>
+#include <MarioKartWii/Kart/KartMovement.hpp>
+#include <MarioKartWii/Kart/KartPlayer.hpp>
+#include <MarioKartWii/Kart/KartStatus.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <Unhinged/Items/Boo.hpp>
@@ -21,6 +25,7 @@ static const u32 GHOST_FRAMES_MIDDLE = 8 * 60;
 static const u32 GHOST_FRAMES_BACK = 7 * 60;
 static const u32 DELIVERY_FRAMES = 60; //from the theft to when the item arrives
 static const int MAX_PLAYERS = 24;
+static const u32 OFFROAD_PROOF = 0x80; //bit of Kart::Status::bitfield1
 
 struct Ghost {
     u32 until; //race frame at which it stops being a ghost
@@ -159,6 +164,14 @@ static void HandOver(u8 playerId, Ghost& ghost) {
     ghost.stolenCount = 0;
 }
 
+//A ghost does not feel the ground off the road, set as the game does for a star
+static void RideOverAnything(u8 playerId) {
+    if(Kart::Manager::sInstance == nullptr) return;
+    const Kart::Pointers& pointers = Kart::Manager::sInstance->players[playerId]->pointers;
+    if(pointers.kartMovement->offroadInvincibilityFrames < 2) pointers.kartMovement->offroadInvincibilityFrames = 2;
+    pointers.kartStatus->bitfield1 |= OFFROAD_PROOF;
+}
+
 static void UpdateGhosts() {
     if(Item::Manager::sInstance == nullptr) return;
     const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
@@ -172,6 +185,7 @@ static void UpdateGhosts() {
             ghost.stolenCount = 0; //no room for it in all that time: it is lost
             continue;
         }
+        RideOverAnything(id);
         if(ghost.isSearching && !online) Steal(id);
         if(ghost.stolenCount != 0 && now >= ghost.deliverAt) HandOver(id, ghost);
     }

@@ -35,6 +35,24 @@ static int GetGapToFirst(u8 playerId) {
     return static_cast<int>(laps * 100.0f);
 }
 
+//The distances alone were tuned on a full room. In a smaller one the place in the race corrects them a little: the
+//back gets more than its distance says and those just behind the 1st a little less. The distance stays what counts:
+//a group that is still together gets nothing special, and who has been left behind gets the help wherever they are
+static const int SECOND_PLACE_WEIGHT = 85; //percent of the distance that counts for the 2nd...
+static const int LAST_PLACE_WEIGHT = 125; //...and for the last; the places in between are in proportion
+
+static int ScaleToRoom(int gap, u8 position) {
+    const int players = Racedata::sInstance->racesScenario.playerCount;
+    if(players < 3 || position < 2) return gap; //in a duel the distance says it all
+    const int weight = SECOND_PLACE_WEIGHT + (LAST_PLACE_WEIGHT - SECOND_PLACE_WEIGHT) * (position - 2) / (players - 2);
+    const int scaled = gap * weight / 100;
+    return scaled > 200 ? 200 : scaled;
+}
+
+//Online the game counts the boxes of each player and past the 16th gives a mushroom every other time, past the 21st
+//every time. Three laps never get there, twenty do: the count is not kept anymore
+kmWrite32(0x807ba078, 0x60000000);
+
 //Takes the place of the game's choice when a player goes through an item box
 static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool isHuman, bool noTriples, Item::Player* player) {
     itemSlot = slot;
@@ -46,7 +64,7 @@ static ItemId PickItem(Item::ItemSlotData* slot, u16 boxType, u8 position, bool 
 
     const u8 playerId = player->id;
     bool isFirst = Raceinfo::sInstance->playerIdInEachPosition[0] == playerId;
-    int gap = GetGapToFirst(playerId);
+    int gap = ScaleToRoom(GetGapToFirst(playerId), Raceinfo::sInstance->players[playerId]->position);
     //The development window can pretend the player is somewhere else
     if(isHuman && Dev::IsAllowed(settings.gamemode) && Dev::state.forcedGap != Dev::REAL_GAP) {
         isFirst = Dev::state.forcedGap == Dev::FIRST_PLACE;

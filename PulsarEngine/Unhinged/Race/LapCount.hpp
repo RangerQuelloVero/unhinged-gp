@@ -5,7 +5,13 @@
 namespace Unhinged {
 namespace Race {
 
-//Laps of the race being loaded. trackLaps is what the track asks for
+//Laps the race being loaded says it has. trackLaps is what the track asks for
+u8 GetShownLapCount(u8 trackLaps);
+
+//True if the race can go on past those, by an amount nobody is told: long races only
+bool HasHiddenLaps(u8 shownLaps);
+
+//Laps the race being loaded really has, which is what the game is told
 u8 GetRaceLapCount(u8 trackLaps);
 
 }//namespace Race

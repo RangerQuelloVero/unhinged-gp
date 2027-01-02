@@ -38,7 +38,7 @@ struct PulShellThrow {
     u8 serial; //0 none, then it changes at every throw
     u8 kind;
     u16 target; //point of the CPU route it goes to first
-    u16 padding;
+    u16 backwards; //1 if it runs the route the other way
     float x, y, z;
 };
 

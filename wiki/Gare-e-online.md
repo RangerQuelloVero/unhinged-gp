@@ -4,6 +4,8 @@
 
 Grand Prix, VS e gare online durano 20 giri ([`LapCount.cpp`](../PulsarEngine/Unhinged/Race/LapCount.cpp)). Prove a tempo e fantasmi tengono i giri della pista.
 
+**Finale a sorpresa:** nelle gare da 20 o 10 giri il contagiri sparisce al penultimo giro mostrato (il 19° di 20) e la gara vera è più lunga di un numero di giri da 0 a 5, che nessuno conosce. Il numero viene dal seme della gara, quindi online è uguale per tutti. Quando inizia l'ultimo giro vero il gioco lo annuncia come al solito. Con lo schermo diviso resta il contagiri originale, che non nasconde nulla.
+
 ## Derapata ibrida
 
 Nel selettore di derapata l'automatica si chiama ora **Ibrida**. Scegliendola si ottiene la derapata ibrida: il kart deriva da solo finché non premi il tasto di derapata; premendolo si deriva a mano, con i mini turbo, fino alla fine di quella derapata. Il comportamento ricalca quello di Retro Rewind. Non vale nelle prove a tempo. Codice: [`HybridDrift.cpp`](../PulsarEngine/Unhinged/Race/HybridDrift.cpp).

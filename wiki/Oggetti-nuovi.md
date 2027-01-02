@@ -33,6 +33,7 @@ Sei un fantasma per **10 secondi se sei avanti, 8 a metà, 7 dietro** e rubi a u
   - **Metà**, un po' di tutto: Tripli Rossi, Mega, Triplo Fungo, Guscio Rosso, Stella. Mai Bill e Fulmine.
   - **Dietro**, recupero e attacco: Bill, Fulmine, Fungo d'oro, Stella, Triplo Fungo, Mega.
   - Un triplo con un solo pezzo rimasto vale come quello singolo.
+- Da fantasma il fuoristrada non ti rallenta e il Fulmine ti passa attraverso: non ti rimpicciolisce e non ti toglie l'oggetto.
 - L'oggetto rubato arriva nel riquadro dopo un secondo. Se nessuno ne ha uno, il Boo continua a cercare finché sei un fantasma (solo offline). Non si rubano quelli tenuti dietro al kart o il Fungo d'oro già attivato.
 - In schermo condiviso chi lo usa resta semitrasparente in tutti i riquadri.
 - Online ogni console sceglie con la stessa regola ma da quello che vede in quel momento: in rari casi le due possono non coincidere.
@@ -46,8 +47,9 @@ Non vanno dritti e non inseguono nessuno: **seguono il percorso delle CPU**, per
 | Guscio | Colore | Lascia | Categoria |
 |---|---|---|---|
 | Guscio banane | giallo | 12 banane in punti casuali, a partire da un secondo e mezzo dopo il lancio (lontano da chi l'ha tirato) | attacco leggero |
-| Guscio funghi | rosa | 6 funghi, subito e abbastanza ravvicinati, vicino al centro della strada (non al primo) | velocità leggera |
+| Guscio funghi | rosa | 6 funghi abbastanza ravvicinati, a partire da poco più di mezzo secondo dopo il lancio, vicino al centro della strada (non al primo) | velocità leggera |
 
+- Tenendo indietro la levetta (o la croce) mentre lo usi, il guscio percorre la pista al contrario.
 - Il modello è quello del guscio verde, ricolorato in memoria: due copie da 10 KB più tre istanze per colore (circa 40 KB stimati, non misurati). Niente file del gioco nel pacchetto.
 - Stella, Mega e Pallottolo Bill non vengono colpiti; bolla scudo e Boo proteggono. Non si possono distruggere e non si tengono dietro al kart. Al massimo 3 per colore in pista.
 - Vale il limite di oggetti del gioco (16 banane e 12 funghi in tutta la gara): se è pieno, quella banana o quel fungo non cade.

@@ -74,6 +74,29 @@ Event* Mgr::Pick(Intensity intensity) {
     return best;
 }
 
+//The light events which can go on together: the drift frenzy with anything light, never two others (too much
+//on screen at once). Extreme events are always alone
+const Event* Mgr::FindPartner(const Event& event) {
+    const bool isFrenzy = strcmp(event.GetName(), "Frenesia derapata") == 0;
+    const char* wanted = isFrenzy ? "Pioggia oggetti" : "Frenesia derapata";
+    for(const Event* other = Event::first; other != nullptr; other = other->next) {
+        if(strcmp(other->GetName(), wanted) == 0 && other->IsEnabled() && Rules::IsEventAllowed(*other)) return other;
+    }
+    return nullptr;
+}
+
+void Mgr::Add(int firstLap, int lastLap, Intensity intensity) {
+    Event* event = Pick(intensity);
+    if(event == nullptr) return;
+    Planned& added = planned[plannedCount];
+    added.firstLap = firstLap;
+    added.lastLap = lastLap;
+    added.event = event;
+    added.partner = nullptr;
+    if(intensity == LIGHT && NextRandom(PAIR_ONE_IN) == 0) added.partner = FindPartner(*event);
+    ++plannedCount;
+}
+
 //Can be done again at any time, it gives the same plan
 void Mgr::Plan() {
     plannedCount = 0;
@@ -83,8 +106,10 @@ void Mgr::Plan() {
     //Scrambled, or close seeds would give similar races
     seed = Hash(GetRaceSeed());
 
-    //The first and the last lap never have events
-    const int laps = Race::GetRaceLapCount(settings.lapCount) - 2;
+    const int shownLaps = Race::GetShownLapCount(settings.lapCount);
+    const int raceLaps = Race::GetRaceLapCount(settings.lapCount);
+    //The first lap and the last one shown never have events: the ones past it come after
+    const int laps = shownLaps - 2;
 
     //How many events: short races have room for fewer
     int count = MIN_EVENTS + NextRandom(MAX_EVENTS - MIN_EVENTS + 1);
@@ -165,14 +190,18 @@ void Mgr::Plan() {
     int lap = 2;
     for(int i = 0; i < count; ++i) {
         lap += gap[i];
-        Event* event = Pick(order[i]);
-        if(event != nullptr) {
-            planned[plannedCount].firstLap = lap;
-            planned[plannedCount].lastLap = lap + EVENT_LAPS - 1;
-            planned[plannedCount].event = event;
-            ++plannedCount;
-        }
+        Add(lap, lap + EVENT_LAPS - 1, order[i]);
         lap += EVENT_LAPS;
+    }
+
+    //The hidden laps: from the last one shown to the one before the real last, with a lap of break between two
+    lap = shownLaps;
+    for(int i = 0; i < HIDDEN_EVENTS && lap < raceLaps; ++i) {
+        int last = lap + EVENT_LAPS - 1;
+        if(last >= raceLaps) last = raceLaps - 1;
+        const Intensity intensity = !hasLight || (hasExtreme && NextRandom(2) == 0) ? EXTREME : LIGHT;
+        Add(lap, last, intensity);
+        lap = last + 2;
     }
 }
 
@@ -181,7 +210,9 @@ bool Mgr::IsInRace(const Event& wanted) {
     const GameMode mode = Racedata::sInstance->racesScenario.settings.gamemode;
     if(Dev::IsAllowed(mode) && Get(Dev::state.forcedEvent) == &wanted) return true;
     Plan();
-    for(int i = 0; i < plannedCount; ++i) if(planned[i].event == &wanted) return true;
+    for(int i = 0; i < plannedCount; ++i) {
+        if(planned[i].event == &wanted || planned[i].partner == &wanted) return true;
+    }
     return false;
 }
 
@@ -202,7 +233,8 @@ void Mgr::OnRaceFrame() {
     for(Event* event = Event::first; event != nullptr; event = event->next, ++index) {
         event->active = forced == index;
         for(int i = 0; i < plannedCount && forced == Dev::PLANNED_EVENTS; ++i) {
-            if(planned[i].event == event && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
+            if((planned[i].event == event || planned[i].partner == event)
+                && lap >= planned[i].firstLap && lap <= planned[i].lastLap) event->active = true;
         }
         float strength = event->strength + (event->active ? FADE_IN_SPEED : -FADE_OUT_SPEED);
         if(strength < 0.0f) strength = 0.0f;
@@ -211,8 +243,10 @@ void Mgr::OnRaceFrame() {
     }
 }
 
-const Event* Mgr::GetActive() {
-    for(const Event* event = Event::first; event != nullptr; event = event->next) if(event->active) return event;
+const Event* Mgr::GetActive(int which) {
+    for(const Event* event = Event::first; event != nullptr; event = event->next) {
+        if(event->active && which-- == 0) return event;
+    }
     return nullptr;
 }
 

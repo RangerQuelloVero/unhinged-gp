@@ -2,6 +2,10 @@
 #include <MarioKartWii/GlobalFunctions.hpp>
 #include <MarioKartWii/Item/ItemManager.hpp>
 #include <MarioKartWii/Item/ItemPlayer.hpp>
+#include <MarioKartWii/Kart/KartManager.hpp>
+#include <MarioKartWii/Kart/KartPlayer.hpp>
+#include <MarioKartWii/Kart/KartStatus.hpp>
+#include <MarioKartWii/Objects/Object.hpp>
 #include <MarioKartWii/Race/RaceData.hpp>
 #include <MarioKartWii/Race/RaceInfo/RaceInfo.hpp>
 #include <MarioKartWii/UI/Ctrl/CtrlRace/CtrlRaceBase.hpp>
@@ -15,6 +19,8 @@
 //Second item, as in Mario Kart 8 Deluxe: with an item in hand (or in the roulette) the next box fills a reserve,
 //which comes to hand once the window is empty. The game still sees one item per kart: the reserve is ours.
 //Online each console keeps the reserve of its own karts, the others only ever see the item in hand
+
+extern "C" void Itembox_Update(Object* box);
 
 namespace Unhinged {
 namespace Items {
@@ -74,10 +80,42 @@ static void UpdateReserves() {
         const ItemId item = reserve[id];
         reserve[id] = ITEM_NONE;
         emptyFrames[id] = 0;
-        player.inventory.SetItem(Item::Manager::IsThereCapacityForItem(item) ? item : MUSHROOM, false);
+        //if too many of it are around by now, another one is drawn
+        ItemId given = item;
+        if(!Item::Manager::IsThereCapacityForItem(given)) given = PickReserveItem(player);
+        player.inventory.SetItem(given == ITEM_NONE ? MUSHROOM : given, false);
     }
 }
 static RaceFrameHook reserveFrame(UpdateReserves);
+
+//A Bullet Bill flies through the boxes without the game taking notice: here it is looked for by hand.
+//If the game notices too, the second time does nothing: the window or the reserve is already taken
+static const u32 IN_A_BULLET = 0x8000000; //bit of Kart::Status::bitfield2
+static const float BILL_REACH = 450.0f; //it follows the middle of the road, the boxes stand beside each other
+
+//The game's header of the item box does not compile: the box is used as the object it is, plus this one field
+static const u32 BOX_IS_ACTIVE = 0xB0; //offset of a u32, 0 while the box is broken
+
+static void UpdateBox(Object& box) {
+    Itembox_Update(&box);
+    if(*reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(&box) + BOX_IS_ACTIVE) == 0) return;
+    if(Item::Manager::sInstance == nullptr || Kart::Manager::sInstance == nullptr
+        || Raceinfo::sInstance->stage != RACESTAGE_RACE) return;
+    const RacedataScenario& scenario = Racedata::sInstance->racesScenario;
+    if(!IsUnhingedRace(scenario.settings.gamemode)) return;
+    for(u32 id = 0; id < scenario.playerCount && id < MAX_PLAYERS; ++id) {
+        Item::Player& player = Item::Manager::sInstance->players[id];
+        if(player.isRemote
+            || (Kart::Manager::sInstance->players[id]->pointers.kartStatus->bitfield2 & IN_A_BULLET) == 0) continue;
+        const Vec3& kart = player.GetPosition();
+        const float x = kart.x - box.position.x;
+        const float y = kart.y - box.position.y;
+        const float z = kart.z - box.position.z;
+        if(x * x + y * y + z * z > BILL_REACH * BILL_REACH) continue;
+        GoThroughBox(player, 0, 0, 0);
+    }
+}
+kmWritePointer(0x808d7bd4, UpdateBox); //Objects::Itembox::Update
 
 //The reserve on screen: a smaller copy of the game's item window, with its glass box, beside it. Same layout and pictures,
 //which are already loaded for the window itself

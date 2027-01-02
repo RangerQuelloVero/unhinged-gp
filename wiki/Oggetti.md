@@ -16,6 +16,10 @@ Conta la **distanza dal primo** in giri, non la posizione, quindi funziona con q
 4. Si scartano gli oggetti non permessi: vietati al 1°, in cooldown, al limite, tripli quando il gioco li esclude.
 5. Si estrae tra quelli rimasti (se non ne resta nessuno: Fungo).
 
+**Quanti corrono:** il distacco vero resta quello che conta, corretto di poco con la posizione: per il 2° ne vale l'85%, per l'ultimo il 125%, per gli altri una percentuale in mezzo (massimo 2 giri). Col gruppo compatto nessuno riceve roba speciale; in due non si corregge nulla. Le tabelle sotto si leggono con questo distacco corretto.
+
+Online il gioco originale contava le scatole di ogni pilota e dalla 17ª dava un fungo una volta su due, dalla 22ª sempre: il conteggio è stato tolto.
+
 Le **CPU** contano al massimo come distaccate di **0,65 giri**, quindi il Bill Pallottola arriva loro al massimo al 14%.
 
 Vietati al 1° posto: Triplo Fungo, Guscio Blu, Blooper, Blocco POW. Le quantità e i cooldown restano quelli del gioco.

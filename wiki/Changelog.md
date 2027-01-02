@@ -2,6 +2,19 @@
 
 Le più recenti in alto.
 
+## 0.3.6 (beta di prova), 02/01/2027
+
+Niente è ancora stato provato in gioco. Resta il difetto della 0.3.5 sugli oggetti presi online da più giocatori.
+
+- [Oggetti](Oggetti.md): oltre al distacco dal 1° ora conta un po' la posizione rispetto a quanti corrono: l'ultimo riceve qualcosa in più di quanto dice il suo distacco, il 2° un po' meno.
+- Corretto il fungo a ripetizione online: dopo 16 scatole il gioco originale ne dava uno ogni due, dopo 21 sempre.
+- Finale a sorpresa: nelle gare da 20 o 10 giri il contagiri sparisce al penultimo giro mostrato e la gara può continuare da 0 a 5 giri in più, con al massimo 2 eventi extra.
+- [Eventi](Eventi.md): a volte un evento leggero arriva in coppia con un altro (Frenesia della derapata più Pioggia di oggetti o Orda). Gli estremi restano sempre da soli.
+- [Boo](Oggetti-nuovi.md#boo-23): da fantasma il fuoristrada non rallenta e il Fulmine non ha effetto.
+- Il Pallottolo Bill raccoglie il secondo oggetto dalle scatole che attraversa.
+- [Gusci stradali](Oggetti-nuovi.md): tenendo indietro la levetta partono al contrario; il Guscio funghi lascia il primo fungo più lontano.
+- In 4:3 il contagiri e il loghetto dell'evento stanno di nuovo nello schermo.
+
 ## 0.3.5, 01/01/2027
 
 Versione predefinita per tutti: contiene anche le novità delle beta 0.3.3 e 0.3.4. Giocata online con i kart nella seconda memoria. Difetto noto: online un oggetto raccolto può risultare preso da più giocatori, e alcune collisioni arrivano in ritardo.

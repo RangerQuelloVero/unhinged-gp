@@ -1,4 +1,4 @@
-Unhinged GP 0.3.5
+Unhinged GP 0.3.6
 ========================
 
 Mod per Mario Kart Wii: gare da 20 giri, eventi casuali e oggetti nuovi.
@@ -29,6 +29,16 @@ Offline (Grand Prix e Corsa VS)
     oggetti, eventi, secondo oggetto e giri. In stanza valgono quelli dell'host
   - Un livello di derapata in piu': viola per i kart, arancione per le moto
   - Derapata che carica piu' in fretta, anche con la levetta tirata in basso
+
+Novita' della 0.3.6 (non ancora provate in gioco)
+  - Oggetti ritarati anche per stanze con pochi piloti, e corretto il fungo a
+    ripetizione online
+  - HUD visibile anche in 4:3
+  - Finale a sorpresa: contagiri nascosto e da 0 a 5 giri in piu'
+  - A volte due eventi leggeri insieme
+  - Col Boo niente rallentamento fuoristrada e niente Fulmine
+  - Il Pallottolo Bill raccoglie il secondo oggetto
+  - Gusci stradali lanciabili all'indietro
 
 Online (server UGP Connection, solo versione europea PAL)
   - 20 giri, eventi casuali e algoritmo degli oggetti a fasce di distanza
